@@ -616,14 +616,14 @@ body{display:flex;justify-content:center}
     <div class="topbar"><div class="brand"><span class="brand-mark">◎</span>抱月クレドクエスト</div><div class="menu">☰</div></div>
     <div class="ranking-wrap">
       <div style="font-size:11px;color:#0D73AC;font-weight:900;letter-spacing:.08em">RANKING</div>
-      <div class="ranking-title">クレドクエスト 総合ランキング</div>
-      <div class="ranking-sub">参加＋正解＋BOSSクリアで貯めたポイントを表示</div>
+      <div class="ranking-title">クレドクエスト 月間ランキング</div>
+      <div class="ranking-sub">今月獲得したポイントでランキング！月が替わると自動で切り替わります。</div>
       <div class="ranking-card" style="margin-top:12px">
-        <div class="ranking-head"><strong>🏆 TOTAL RANKING</strong><div style="font-size:10px;color:var(--muted);margin-top:3px" id="rankingMonth"></div></div>
+        <div class="ranking-head"><strong>🏆 MONTHLY RANKING</strong><div style="font-size:10px;color:var(--muted);margin-top:3px" id="rankingMonth"></div></div>
         <div id="rankingList"></div>
       </div>
       <div class="mini-actions"><button class="mini-btn" onclick="openAccount()">👤 アカウント</button><button class="mini-btn" onclick="goHome()">⌂ ホームへ戻る</button></div>
-      <div style="font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px">※実運用では、ランキングはアカウントに紐づくサーバー側データを表示します。現在はSupabase未設定時はデモデータ／ローカル状態で確認できます。</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px">※今月のクエスト獲得・ログインボーナス・管理者加算ポイントを集計しています。特典交換で使用したポイントはランキングから差し引かれません。月が替わると自動で新しい月の集計に切り替わります。</div>
     </div>
   </section>
 
@@ -2393,23 +2393,35 @@ async function submitAuth(){const displayName=document.getElementById('authDispl
   }
 }
 async function getRankingData(){
-  const month=monthlyKey();
-  if(supabaseClient){
-    try{
-      const {data,error}=await supabaseClient.from('profiles').select('id,display_name,total_points,updated_at,avatar_url').order('total_points',{ascending:false}).limit(50);
-      if(error)throw error;
-      const rows=data||[];
-      let previousPoints=null,previousRank=0;
-      return rows.map((x,i)=>{
-        const points=Number(x.total_points||0);
-        if(i===0||points!==previousPoints){previousRank=i+1;previousPoints=points;}
-        return {rank:previousRank,name:x.display_name||'プレイヤー',points,avatarUrl:x.avatar_url||'',me:currentUser?.id===x.id};
-      });
-    }catch(e){showToast('ランキング取得に失敗しました');return [];}
+  if(!supabaseClient)return [];
+  try{
+    const {data,error}=await supabaseClient.rpc('kredo_monthly_leaderboard');
+    if(error)throw error;
+    const rows=data||[];
+    let previousPoints=null,previousRank=0;
+    return rows.map((x,i)=>{
+      const points=Number(x.monthly_points||0);
+      if(i===0||points!==previousPoints){previousRank=i+1;previousPoints=points;}
+      return {rank:previousRank,name:x.display_name||'プレイヤー',points,avatarUrl:x.avatar_url||'',me:currentUser?.id===x.user_id};
+    });
+  }catch(e){
+    console.error('Monthly ranking load failed:',e);
+    showToast('月間ランキングを取得できませんでした');
+    return [];
   }
-  return [];
 }
-async function renderRanking(){document.getElementById('rankingMonth').textContent='参加・継続で貯めた累計ポイントを表示';const list=document.getElementById('rankingList');list.innerHTML='<div class="ranking-empty">ランキングを読み込み中…</div>';const rows=await getRankingData();if(!rows.length){list.innerHTML='<div class="ranking-empty">まだランキングデータがありません。まずはクエストに参加してみよう。</div>';return;}list.innerHTML=rows.map(r=>`<div class="rank-row ${r.me?'me':''}"><div class="rank-no">${r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:r.rank}</div><div><div class="rank-name"><span class="rank-avatar"><span class="rank-avatar-fallback">🌙</span>${r.avatarUrl?`<img src="${escapeHtml(r.avatarUrl)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span>${escapeHtml(r.name)}${r.me?' <span style="color:#D29A00">（あなた）</span>':''}</span></div><div class="rank-meta">累計ポイント</div></div><div class="rank-points">${r.points} pt</div></div>`).join('')}
+async function renderRanking(){
+  const [year,month]=monthlyKey().split('-');
+  document.getElementById('rankingMonth').textContent=`${year}年${Number(month)}月｜今月獲得したポイント`;
+  const list=document.getElementById('rankingList');
+  list.innerHTML='<div class="ranking-empty">月間ランキングを読み込み中…</div>';
+  const rows=await getRankingData();
+  if(!rows.length){
+    list.innerHTML='<div class="ranking-empty">今月のランキングはまだありません。クエストやログインでポイントを獲得してみよう。</div>';
+    return;
+  }
+  list.innerHTML=rows.map(r=>`<div class="rank-row ${r.me?'me':''}"><div class="rank-no">${r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:r.rank}</div><div><div class="rank-name"><span class="rank-avatar"><span class="rank-avatar-fallback">🌙</span>${r.avatarUrl?`<img src="${escapeHtml(r.avatarUrl)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span>${escapeHtml(r.name)}${r.me?' <span style="color:#D29A00">（あなた）</span>':''}</span></div><div class="rank-meta">今月の獲得ポイント</div></div><div class="rank-points">${r.points} pt</div></div>`).join('')
+}
 function escapeHtml(v){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 async function refreshServerPointBalance(){
   if(!supabaseClient||!isAuthenticatedPlayer()){
