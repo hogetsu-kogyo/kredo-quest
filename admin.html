@@ -81,7 +81,20 @@ tbody tr:hover{background:#fbfdfe}
 .grant-grid .field{margin:4px 0}
 .audit-delta{font-weight:950;color:var(--green)}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-size:10px;text-align:center}
-@media(max-width:720px){.site-header{padding:14px}.brand{font-size:15px}.header-inner{align-items:flex-start}.header-actions{flex-direction:column;align-items:flex-end;gap:7px}main{width:calc(100% - 20px);margin-top:18px}.card{padding:15px}.stat-grid{grid-template-columns:1fr;gap:9px}.stat-card{padding:13px}.stat-value{font-size:24px}.section-head{flex-direction:column}.grant-grid{grid-template-columns:1fr}h1{font-size:23px}}
+ .admin-tabs{display:flex;gap:8px;margin:16px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.admin-tab{border:1px solid #cfe3ed;background:#f5fafc;color:#31576a;border-radius:11px;padding:10px 20px;font-weight:900;min-width:120px}
+.admin-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(22,139,201,.18)}
+.question-search{max-width:430px;flex:1}
+.question-text-cell{min-width:260px;max-width:430px;white-space:normal;line-height:1.55}
+.question-choice-cell{min-width:150px;max-width:260px;white-space:normal;line-height:1.5}
+.question-answer-cell{font-weight:900;color:var(--green);min-width:140px;white-space:normal}
+.question-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.question-form-grid .full{grid-column:1/-1}
+.question-credo-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:7px}
+.question-credo-options label{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #d7e6ed;border-radius:11px;background:#f7fbfd;font-weight:800}
+.question-credo-options input{accent-color:var(--blue);width:16px;height:16px}
+.question-author{border:1px solid #d7e6ed;background:#f7fbfd;border-radius:11px;padding:11px 12px;color:#31576a;font-weight:800}
+@media(max-width:720px){.site-header{padding:14px}.brand{font-size:15px}.header-inner{align-items:flex-start}.header-actions{flex-direction:column;align-items:flex-end;gap:7px}main{width:calc(100% - 20px);margin-top:18px}.card{padding:15px}.stat-grid{grid-template-columns:1fr;gap:9px}.stat-card{padding:13px}.stat-value{font-size:24px}.section-head{flex-direction:column}.grant-grid,.question-form-grid,.question-credo-options{grid-template-columns:1fr}.question-form-grid .full{grid-column:auto}h1{font-size:23px}}
 </style>
 </head>
 <body>
@@ -125,6 +138,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       <div class="eyebrow">ADMIN DASHBOARD</div><h1>運用ダッシュボード</h1><p class="lead">利用者の状況確認と、運営によるポイント付与を行います。</p>
     </div>
     <div id="globalStatus" class="status" aria-live="polite"></div>
+    <nav class="admin-tabs" role="tablist" aria-label="管理メニュー">
+      <button type="button" id="userTabButton" class="admin-tab active" role="tab" aria-selected="true" aria-controls="userTabPanel">ユーザー</button>
+      <button type="button" id="questionTabButton" class="admin-tab" role="tab" aria-selected="false" aria-controls="questionTabPanel">問題集</button>
+    </nav>
+    <div id="userTabPanel" role="tabpanel" aria-labelledby="userTabButton">
     <div class="stat-grid">
       <div class="stat-card"><div class="stat-label">登録プロフィール</div><div id="statUsers" class="stat-value">—</div><div class="stat-note">profiles に登録されている人数</div></div>
       <div class="stat-card"><div class="stat-label">クエスト参加記録</div><div id="statAttempts" class="stat-value">—</div><div class="stat-note">quiz_attempts の記録件数</div></div>
@@ -234,6 +252,60 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     </section>
 
     <div class="security-note">ポイント付与・景品交換ポイントの返還は、サーバー側で管理者権限と返還上限を再確認し、操作理由と実行者を履歴に記録します。</div>
+    </div>
+
+    <section id="questionTabPanel" class="hidden" role="tabpanel" aria-labelledby="questionTabButton">
+      <section class="card section-card" id="questionsSection">
+        <div class="section-head">
+          <div><h2>問題集管理</h2><p>クエストで使用する共通問題を確認できます。新しい問題は追加後、ログイン利用者のクエストに反映されます。</p></div>
+          <button type="button" class="btn" id="openQuestionForm">＋ クイズを追加</button>
+        </div>
+        <div class="toolbar">
+          <input id="questionSearch" class="search-input question-search" type="search" placeholder="問題文・クレド項目・作成者で検索">
+          <button type="button" id="searchQuestions" class="btn">検索</button>
+          <button type="button" id="reloadQuestions" class="btn secondary">再読み込み</button>
+        </div>
+        <div id="questionStatus" class="status" aria-live="polite"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No.</th><th>クレド項目</th><th>問題文</th><th>回答A</th><th>回答B</th><th>回答C</th><th>回答D</th><th>正解</th><th>作成者</th></tr></thead>
+            <tbody id="questionRows"><tr><td colspan="9" class="empty-row">問題集を読み込み中…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="mini-note" id="questionCountNote">共通問題を表示します。正解と作成者は管理者のみ確認できます。</p>
+      </section>
+
+      <section id="questionFormPanel" class="card section-card hidden">
+        <div class="section-head"><div><h2>クイズを追加</h2><p>4つのクレド項目から関連するものを選び、問題と4つの回答文を入力してください。</p></div></div>
+        <form id="questionForm">
+          <div class="field full">
+            <label>クレドの4つの項目（複数選択可）</label>
+            <div class="question-credo-options">
+              <label><input type="checkbox" name="questionCredo" value="顧客本位">顧客本位</label>
+              <label><input type="checkbox" name="questionCredo" value="社員重視">社員重視</label>
+              <label><input type="checkbox" name="questionCredo" value="独自能力">独自能力</label>
+              <label><input type="checkbox" name="questionCredo" value="社会との調和">社会との調和</label>
+            </div>
+          </div>
+          <div class="question-form-grid">
+            <div class="field"><label for="questionLevel">難易度</label><select id="questionLevel"><option>初級</option><option>中級</option><option>上級</option><option>超上級</option></select></div>
+            <div class="field"><label for="questionChapter">章・テーマ</label><input id="questionChapter" maxlength="120" value="追加問題" required></div>
+            <div class="field full"><label for="questionText">問題文</label><textarea id="questionText" rows="3" maxlength="1000" required placeholder="具体的な場面を設定し、判断を問う問題文を入力してください。"></textarea></div>
+            <div class="field full"><label for="questionScene">場面説明</label><input id="questionScene" maxlength="500" placeholder="例：後工程の仲間に仕事を渡す場面です。"></div>
+            <div class="field"><label for="questionArt">アイコン</label><input id="questionArt" maxlength="16" value="💬"></div>
+            <div class="field"><label for="questionCorrect">正解</label><select id="questionCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
+            <div class="field"><label for="questionChoiceA">回答A</label><textarea id="questionChoiceA" rows="2" maxlength="500" required></textarea></div>
+            <div class="field"><label for="questionChoiceB">回答B</label><textarea id="questionChoiceB" rows="2" maxlength="500" required></textarea></div>
+            <div class="field"><label for="questionChoiceC">回答C</label><textarea id="questionChoiceC" rows="2" maxlength="500" required></textarea></div>
+            <div class="field"><label for="questionChoiceD">回答D</label><textarea id="questionChoiceD" rows="2" maxlength="500" required></textarea></div>
+            <div class="field full"><label for="questionExplanation">解説（回答後に表示）</label><textarea id="questionExplanation" rows="3" maxlength="1500" required placeholder="正解の理由や、判断のポイントを説明してください。"></textarea></div>
+            <div class="field full"><label>作成者</label><div id="questionAuthorName" class="question-author">管理者ログイン後に表示</div></div>
+          </div>
+          <div class="btn-row"><button type="submit" class="btn" id="submitQuestion">問題を追加する</button><button type="button" class="btn secondary" id="cancelQuestionForm">キャンセル</button></div>
+        </form>
+        <div id="questionFormStatus" class="status" aria-live="polite"></div>
+      </section>
+    </section>
   </section>
 </main>
 <footer>抱月クレドクエスト 管理センター · Supabaseの管理者権限があるアカウントのみ利用できます。</footer>
@@ -250,6 +322,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
   let memberRows = [];
   let selectedUser = null;
   let selectedRedemption = null;
+  let questionRows = [];
 
   if(window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY){
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -287,6 +360,16 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     $('authGate').classList.add('hidden');
     $('workbench').classList.remove('hidden');
     $('logoutTop').classList.remove('hidden');
+  }
+  function setAdminTab(tab){
+    const users = tab !== 'questions';
+    $('userTabPanel').classList.toggle('hidden', !users);
+    $('questionTabPanel').classList.toggle('hidden', users);
+    $('userTabButton').classList.toggle('active', users);
+    $('questionTabButton').classList.toggle('active', !users);
+    $('userTabButton').setAttribute('aria-selected', users ? 'true' : 'false');
+    $('questionTabButton').setAttribute('aria-selected', users ? 'false' : 'true');
+    if(!users) loadQuestions();
   }
   async function switchAccount(){
     if(client) await client.auth.signOut();
@@ -670,6 +753,109 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       $('grantSubmit').disabled = false;
     }
   }
+  function renderQuestions(){
+    const body = $('questionRows');
+    body.replaceChildren();
+    if(!questionRows.length){
+      body.innerHTML = '<tr><td colspan="9" class="empty-row">登録されている問題はありません。</td></tr>';
+      return;
+    }
+    questionRows.forEach(function(item){
+      const tr = document.createElement('tr');
+      addCell(tr, 'Q' + (Number(item.game_index) + 1));
+      addCell(tr, Array.isArray(item.credo_items) ? item.credo_items.join('・') : '—');
+      addCell(tr, item.question, 'question-text-cell');
+      const choices = Array.isArray(item.choices) ? item.choices : [];
+      for(let i=0;i<4;i++) addCell(tr, choices[i] || '—', 'question-choice-cell');
+      const correct = Number(item.correct_option);
+      const answerText = Number.isInteger(correct) && correct >= 0 && correct < 4
+        ? String.fromCharCode(65 + correct) + '：' + (choices[correct] || '')
+        : '—';
+      addCell(tr, answerText, 'question-answer-cell');
+      addCell(tr, item.author || '作成者未設定');
+      body.appendChild(tr);
+    });
+  }
+  async function loadQuestions(){
+    setStatus('questionStatus','問題集を読み込み中…','info');
+    $('questionRows').innerHTML = '<tr><td colspan="9" class="empty-row">読み込み中…</td></tr>';
+    const search = $('questionSearch').value.trim();
+    const {data,error} = await client.rpc('kredo_admin_list_questions',{
+      p_search: search || null,
+      p_limit: 500,
+      p_offset: 0
+    });
+    if(error){
+      questionRows = [];
+      $('questionRows').innerHTML = '<tr><td colspan="9" class="empty-row">問題集を取得できませんでした。</td></tr>';
+      setStatus('questionStatus','取得に失敗しました：' + error.message,'error');
+      $('questionCountNote').textContent = '問題集の取得に失敗しました。管理用SQLの適用状況を確認してください。';
+      return;
+    }
+    questionRows = Array.isArray(data) ? data : [];
+    renderQuestions();
+    setStatus('questionStatus',questionRows.length ? '問題集を更新しました。' : '該当する問題はありません。',questionRows.length ? 'success' : 'info');
+    $('questionCountNote').textContent = '表示件数：' + fmtNumber(questionRows.length) + '問。正解と作成者は管理者のみ確認できます。';
+  }
+  function resetQuestionForm(){
+    $('questionForm').reset();
+    $('questionLevel').value = '初級';
+    $('questionChapter').value = '追加問題';
+    $('questionArt').value = '💬';
+    $('questionCorrect').value = '0';
+    $('questionAuthorName').textContent = sessionUser
+      ? (sessionUser.user_metadata && sessionUser.user_metadata.display_name) || sessionUser.email || '管理者'
+      : '管理者ログイン後に表示';
+    setStatus('questionFormStatus','','info');
+  }
+  function openQuestionForm(){
+    resetQuestionForm();
+    $('questionFormPanel').classList.remove('hidden');
+    $('questionFormPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    $('questionText').focus();
+  }
+  async function submitQuestion(event){
+    event.preventDefault();
+    const credoItems = Array.from(document.querySelectorAll('input[name="questionCredo"]:checked')).map(el=>el.value);
+    const choices = ['A','B','C','D'].map(letter=>$('questionChoice'+letter).value.trim());
+    const question = $('questionText').value.trim();
+    const chapter = $('questionChapter').value.trim();
+    const explanation = $('questionExplanation').value.trim();
+    if(!credoItems.length){setStatus('questionFormStatus','クレド項目を1つ以上選択してください。','error');return;}
+    if(question.length < 8){setStatus('questionFormStatus','問題文は8文字以上入力してください。','error');return;}
+    if(choices.some(value=>!value)){setStatus('questionFormStatus','回答文A〜Dをすべて入力してください。','error');return;}
+    if(explanation.length < 2){setStatus('questionFormStatus','解説を2文字以上入力してください。','error');return;}
+    if(!chapter){setStatus('questionFormStatus','章・テーマを入力してください。','error');return;}
+    const answer = Number($('questionCorrect').value);
+    const confirmText = '次のクイズを問題集に追加します。\n\n' + question + '\n正解：' + String.fromCharCode(65+answer) + '\nクレド：' + credoItems.join('・') + '\n\n追加しますか？';
+    if(!window.confirm(confirmText)) return;
+    $('submitQuestion').disabled = true;
+    setStatus('questionFormStatus','問題を登録しています…','info');
+    try{
+      const {data,error} = await client.rpc('kredo_admin_add_question',{
+        p_credo_items:credoItems,
+        p_level:$('questionLevel').value,
+        p_chapter:chapter,
+        p_question:question,
+        p_scene:$('questionScene').value.trim(),
+        p_art:$('questionArt').value.trim() || '💬',
+        p_choices:choices,
+        p_answer:answer,
+        p_explain:explanation
+      });
+      if(error) throw error;
+      const result = Array.isArray(data) ? data[0] : data;
+      setStatus('questionFormStatus','Q' + (Number(result && result.game_index) + 1) + ' を追加しました。ログイン利用者のクエスト候補に反映されます。','success');
+      $('questionSearch').value = '';
+      await loadQuestions();
+      $('questionFormPanel').classList.add('hidden');
+      setStatus('questionStatus','新しいクイズを問題集に追加しました。','success');
+    }catch(error){
+      setStatus('questionFormStatus','問題の追加に失敗しました：' + (error.message || '不明なエラー'),'error');
+    }finally{
+      $('submitQuestion').disabled = false;
+    }
+  }
   function csvEscape(value){
     const text = value == null ? '' : String(value);
     return '"' + text.replace(/"/g,'""') + '"';
@@ -691,6 +877,15 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     a.remove();
     URL.revokeObjectURL(url);
   }
+
+  $('userTabButton').addEventListener('click',function(){setAdminTab('users');});
+  $('questionTabButton').addEventListener('click',function(){setAdminTab('questions');});
+  $('openQuestionForm').addEventListener('click',openQuestionForm);
+  $('cancelQuestionForm').addEventListener('click',function(){$('questionFormPanel').classList.add('hidden');});
+  $('questionForm').addEventListener('submit',submitQuestion);
+  $('searchQuestions').addEventListener('click',loadQuestions);
+  $('reloadQuestions').addEventListener('click',loadQuestions);
+  $('questionSearch').addEventListener('keydown',function(event){if(event.key==='Enter'){event.preventDefault();loadQuestions();}});
 
   $('loginForm').addEventListener('submit',async function(event){
     event.preventDefault();

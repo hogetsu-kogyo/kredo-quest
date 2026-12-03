@@ -1662,7 +1662,7 @@ function shiftQuestDateKey(dateKey,offset){
   return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
 }
 function getLegacyQuestIndices(dateKey){
-  const pool=questions.map((_,i)=>i);
+  const pool=Array.from({length:Math.min(28,questions.length)},(_,i)=>i);
   const seed=dateSeed(dateKey);
   let shuffled=seededShuffle(pool,seed);
   const previousSet=seededShuffle(pool,dateSeed(shiftQuestDateKey(dateKey,-1))).slice(0,5).slice().sort((a,b)=>a-b).join('|');
@@ -1670,7 +1670,7 @@ function getLegacyQuestIndices(dateKey){
   if(todaySet===previousSet)shuffled=seededShuffle(pool,seed+1);
   return shuffled.slice(0,5);
 }
-function getBalancedQuestIndices(dateKey,previousIndices){
+function getBalancedQuestIndices(dateKey,previousIndices,includeShared=true){
   const seed=dateSeed(dateKey);
   // 通常5問でA/B/C/Dをすべて出し、Bは1回にする（BOSSの正解Bを加えて6問合計2・2・1・1）。
   // まず前日と異なる5テーマ・5問から候補を作る。
@@ -1679,7 +1679,7 @@ function getBalancedQuestIndices(dateKey,previousIndices){
     const eligibleGroups=QUEST_THEME_GROUPS
       .map((group,groupIndex)=>({
         groupIndex,
-        indices:group.indices.filter(index=>index<questions.length&&index<=27&&!excluded.has(index))
+        indices:group.indices.filter(index=>index<questions.length&&(index<28||(includeShared&&questions[index]?._sharedQuestion))&&!excluded.has(index))
       }))
       .filter(group=>group.indices.length>0);
     if(eligibleGroups.length<5)return [];
@@ -1696,7 +1696,7 @@ function getBalancedQuestIndices(dateKey,previousIndices){
       for(let gi=groupStart;gi<=eligibleGroups.length-slotsLeft;gi++){
         const group=eligibleGroups[gi];
         for(const index of group.indices){
-          const answer=Number(questions[index]?.answer);
+          const answer=Number(questions[index]?._balanceKey ?? questions[index]?.answer);
           if(!Number.isInteger(answer)||answer<0||answer>3)continue;
           picked.push(index);counts[answer]++;
           collect(gi+1);
@@ -1721,14 +1721,14 @@ function getBalancedQuestIndices(dateKey,previousIndices){
   const chosen=seededShuffle(candidates,(seed^0x5f3759df)>>>0)[0].slice();
   return seededShuffle(chosen,(seed+0x16180339)>>>0);
 }
-function getQuestIndicesForDate(dateKey){
+function getQuestIndicesForDate(dateKey,includeShared=true){
   if(dateKey<QUEST_DIVERSITY_START_DATE)return getLegacyQuestIndices(dateKey);
   let cursor=QUEST_DIVERSITY_START_DATE;
   let previous=getLegacyQuestIndices(shiftQuestDateKey(QUEST_DIVERSITY_START_DATE,-1));
   let selected=[];
   let safety=0;
   while(cursor<=dateKey){
-    selected=getBalancedQuestIndices(cursor,previous);
+    selected=getBalancedQuestIndices(cursor,previous,includeShared);
     previous=selected;
     cursor=shiftQuestDateKey(cursor,1);
     if(++safety>5000)throw new Error('出題日の計算範囲を超えました。');
@@ -1738,7 +1738,7 @@ function getQuestIndicesForDate(dateKey){
 function buildDailyQuest(){
   const today=new Date();
   const key=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
-  const selectedIndices=getQuestIndicesForDate(key);
+  const selectedIndices=getQuestIndicesForDate(key,isAuthenticatedPlayer());
   questQuestions=selectedIndices.map(index=>questions[index]).filter(Boolean);
   dailyQuestKey=key;
   const normalCount=questQuestions.length;
@@ -1809,6 +1809,7 @@ function renderCompletedQuestResult(payload){
 async function startQuestSession(){
   if(questStartPromise)return questStartPromise;
   questStartPromise=(async()=>{
+    await sharedQuestionBankReady;
     buildDailyQuest();
     const candidateIndices=questQuestions.map(q=>questions.indexOf(q));
     let payload;
@@ -1854,7 +1855,9 @@ function renderSavedQuestionAnswer(answerRecord){
   const questionIndex=questSession.question_indices[current];
   const selectedLegacy=Number(answerRecord.selected),good=Boolean(answerRecord.correct);
   const selectedCurrent=fromLegacyChoiceIndex(questionIndex,selectedLegacy);
-  const correctDisplay=order.indexOf(Number(q.answer));
+  const answerHasClientKey=q.answer!==null&&q.answer!==undefined&&Number.isInteger(Number(q.answer));
+  const correctIndex=answerHasClientKey?Number(q.answer):Number(answerRecord.correct_option);
+  const correctDisplay=order.indexOf(correctIndex);
   const selectedDisplay=order.indexOf(selectedCurrent);
   btns.forEach((b,j)=>{
     b.classList.add('disabled');b.disabled=true;b.onclick=null;
@@ -2166,15 +2169,21 @@ function renderLibrary(){
   count.textContent=`${questions.length}問`;
   list.innerHTML='';
   questions.forEach((q,i)=>{
+    if(!q)return;
     const item=document.createElement('div');item.className='library-item';
     const main=document.createElement('div');main.className='library-item-main';
     const title=document.createElement('div');title.className='library-item-title';title.textContent=q.question||`Q${i+1}`;
     const meta=document.createElement('div');meta.className='library-item-meta';meta.textContent=`Q${i+1}｜${q.level}｜${q.chapter}`;
     main.append(title,meta);
     const actions=document.createElement('div');actions.className='library-item-actions';
-    const edit=document.createElement('button');edit.textContent='編集';edit.onclick=()=>openQuestionEditor(i);
-    const del=document.createElement('button');del.textContent='削除';del.onclick=()=>deleteQuestion(i);
-    actions.append(edit,del);item.append(main,actions);list.appendChild(item);
+    if(q._sharedQuestion){
+      const shared=document.createElement('span');shared.className='library-item-meta';shared.textContent='共通問題（管理画面で管理）';actions.appendChild(shared);
+    }else{
+      const edit=document.createElement('button');edit.textContent='編集';edit.onclick=()=>openQuestionEditor(i);
+      const del=document.createElement('button');del.textContent='削除';del.onclick=()=>deleteQuestion(i);
+      actions.append(edit,del);
+    }
+    item.append(main,actions);list.appendChild(item);
   });
 }
 function openQuestionEditor(index=-1){
@@ -2560,9 +2569,57 @@ const QUESTION_BANK_VERSION='2026-11-18-balanced-answer-positions-v2';
     localStorage.setItem('kredoQuestionBankVersion',QUESTION_BANK_VERSION);
   }
 })();
-buildDailyQuest();
-saveState();
-renderLibrary();
+async function loadSharedQuestionBank(){
+  const localExtras=questions.slice(28).filter(q=>q&&!q._sharedQuestion);
+  try{
+    if(supabaseClient){
+      const {data,error}=await supabaseClient
+        .from('kredo_public_questions')
+        .select('game_index,balance_key,credo_items,level,chapter,question,scene,art,choices,explain,credo')
+        .order('game_index',{ascending:true});
+      if(error)throw error;
+      const merged=DEMO_QUESTIONS.slice();
+      const sharedRows=(Array.isArray(data)?data:[])
+        .filter(row=>Number(row.game_index)>=28)
+        .sort((a,b)=>Number(a.game_index)-Number(b.game_index));
+      sharedRows.forEach(row=>{
+        const gameIndex=Number(row.game_index);
+        if(!Number.isInteger(gameIndex)||gameIndex!==merged.length){
+          console.warn('共通問題の番号が連続していないため、該当問題を読み込みませんでした。',row.game_index);
+          return;
+        }
+        const choices=Array.isArray(row.choices)?row.choices.map(String):[];
+        if(choices.length!==4||choices.some(v=>!v.trim()))return;
+        const credoItems=Array.isArray(row.credo_items)?row.credo_items.map(String):[];
+        const question={
+          level:String(row.level||'初級'),chapter:String(row.chapter||'クレド'),
+          question:String(row.question||''),scene:String(row.scene||''),art:String(row.art||'💬'),
+          choices:choices,answer:null,explain:String(row.explain||''),credo:String(row.credo||''),
+          _sharedQuestion:true,_balanceKey:Number(row.balance_key),_credoItems:credoItems,_gameIndex:gameIndex
+        };
+        merged.push(question);
+        let groupKey='integrated';
+        if(credoItems.length===1){
+          if(credoItems[0]==='顧客本位')groupKey='customer';
+          else if(credoItems[0]==='社員重視')groupKey='support';
+          else if(credoItems[0]==='独自能力')groupKey='improvement';
+          else if(credoItems[0]==='社会との調和')groupKey='foundation';
+        }
+        const group=QUEST_THEME_GROUPS.find(item=>item.key===groupKey);
+        if(group)group.indices.push(gameIndex);
+      });
+      questions=merged.concat(localExtras);
+    }
+  }catch(error){
+    console.warn('管理画面で追加された共通問題を取得できませんでした。既存問題で起動します。',error);
+    questions=DEMO_QUESTIONS.concat(localExtras);
+  }
+  buildDailyQuest();
+  saveState();
+  renderLibrary();
+  updateProfile();
+}
+const sharedQuestionBankReady=loadSharedQuestionBank();
 const AVATAR_OPTIONS={hairStyle:[{id:'short',name:'ショート',icon:'💇'},{id:'medium',name:'ミディアム',icon:'🧑'},{id:'long',name:'ロング',icon:'👩'},{id:'pony',name:'ポニー',icon:'👱'},{id:'spiky',name:'ワイルド',icon:'✦'}],hairColor:[{id:'black',name:'ブラック',color:'#24313B'},{id:'brown',name:'ブラウン',color:'#76513E'},{id:'ash',name:'アッシュ',color:'#8A8496'},{id:'blue',name:'ネイビー',color:'#395A88'},{id:'rose',name:'ローズ',color:'#B86F83'}],outfit:[{id:'work',name:'ワーク',color:'#4A90A9',icon:'🧢'},{id:'casual',name:'カジュアル',color:'#7DA6C4',icon:'👕'},{id:'neat',name:'きれいめ',color:'#6B7AA7',icon:'🧥'},{id:'sporty',name:'スポーティ',color:'#5DBA91',icon:'🏃'},{id:'pop',name:'ポップ',color:'#D784A4',icon:'⭐'}],accessory:[{id:'none',name:'なし',icon:'—'},{id:'glasses',name:'メガネ',icon:'👓'},{id:'cap',name:'キャップ',icon:'🧢'},{id:'headphone',name:'ヘッドホン',icon:'🎧'},{id:'badge',name:'バッジ',icon:'🎖'}],effect:[{id:'none',name:'なし',icon:'○'},{id:'sparkle',name:'キラキラ',icon:'✦'},{id:'leaf',name:'リーフ',icon:'🍃'},{id:'star',name:'スター',icon:'★'},{id:'shield',name:'シールド',icon:'🛡'}]};
 const AVATAR_CATEGORY_NAMES={hairStyle:'髪型',hairColor:'髪色',outfit:'服装',accessory:'アクセサリー',effect:'エフェクト'};
 const ROOM_THEMES=[{id:'basic',name:'ベーシック',desc:'明るく落ち着いた部屋',bg:'#EAF5F9',floor:'#B78660'},{id:'nature',name:'森・自然',desc:'グリーンを感じる部屋',bg:'#E6F4E6',floor:'#9B7B5D'},{id:'workshop',name:'工房',desc:'道具が並ぶ作業空間',bg:'#ECE6DA',floor:'#8C694F'},{id:'tech',name:'未来・テック',desc:'すっきり近未来',bg:'#E8EEFA',floor:'#687A99'},{id:'credo',name:'クレドスペシャル',desc:'クレドの世界観',bg:'#FFF4C9',floor:'#B28659'}];
