@@ -68,6 +68,10 @@ tbody tr:hover{background:#fbfdfe}
 .email-cell{color:#527080;max-width:260px;white-space:normal;overflow-wrap:anywhere}
 .points-cell{font-weight:950;font-variant-numeric:tabular-nums}
 .empty-row{text-align:center;color:var(--muted);padding:24px}
+.fulfillment-status-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:112px}
+.fulfillment-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#fff5df;color:#8a5a00;border:1px solid #f0d99b;font-size:11px;font-weight:900}
+.fulfillment-badge.completed{background:#effaf2;color:#17633a;border-color:#ccebd4}
+.fulfillment-toggle{white-space:nowrap}
 .mini-note{margin-top:10px;font-size:11px;color:var(--muted)}
 .grant-panel{margin-top:16px;background:#f6fbfd;border:1px solid #cfe3ed;border-radius:15px;padding:17px}
 .grant-panel h3{margin:0 0 4px;font-size:16px}
@@ -136,8 +140,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       <div id="memberStatus" class="status" aria-live="polite"></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>表示名</th><th>メールアドレス</th><th>累計ポイント</th><th>参加回数</th><th>登録日</th><th>操作</th></tr></thead>
-          <tbody id="memberRows"><tr><td colspan="6" class="empty-row">読み込み中…</td></tr></tbody>
+          <thead><tr><th>表示名</th><th>メールアドレス</th><th>累計ポイント</th><th>利用可能ポイント</th><th>参加回数</th><th>最終参加日</th><th>登録日</th><th>操作</th></tr></thead>
+          <tbody id="memberRows"><tr><td colspan="8" class="empty-row">読み込み中…</td></tr></tbody>
         </table>
       </div>
       <p class="mini-note" id="memberCountNote">最大200件まで表示します。</p>
@@ -172,8 +176,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       <div id="redemptionStatus" class="status" aria-live="polite"></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>交換日時</th><th>利用者</th><th>メールアドレス</th><th>景品</th><th>使用pt</th><th>返還済pt</th><th>返還可能pt</th><th>交換後残高</th><th>操作</th></tr></thead>
-          <tbody id="redemptionRows"><tr><td colspan="9" class="empty-row">読み込み中…</td></tr></tbody>
+          <thead><tr><th>交換日時</th><th>利用者</th><th>メールアドレス</th><th>景品</th><th>使用pt</th><th>返還済pt</th><th>返還可能pt</th><th>交換後残高</th><th>対応状況</th><th>操作</th></tr></thead>
+          <tbody id="redemptionRows"><tr><td colspan="10" class="empty-row">読み込み中…</td></tr></tbody>
         </table>
       </div>
       <p class="mini-note">直近200件を表示します。全額返還・一部返還のどちらも可能です。返還額は交換時に使ったポイントを上限とし、同じ交換への二重返還はできません。</p>
@@ -306,18 +310,18 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
   }
   async function loadMembers(){
     setStatus('memberStatus','利用者一覧を読み込み中…','info');
-    $('memberRows').innerHTML = '<tr><td colspan="6" class="empty-row">読み込み中…</td></tr>';
+    $('memberRows').innerHTML = '<tr><td colspan="8" class="empty-row">読み込み中…</td></tr>';
     const search = $('memberSearch').value.trim();
-    const {data,error} = await client.rpc('kredo_admin_list_users',{
+    const {data,error} = await client.rpc('kredo_admin_list_users_with_activity',{
       p_search: search || null,
       p_limit: 200,
       p_offset: 0
     });
     if(error){
       memberRows = [];
-      $('memberRows').innerHTML = '<tr><td colspan="6" class="empty-row">利用者一覧を取得できませんでした。</td></tr>';
+      $('memberRows').innerHTML = '<tr><td colspan="8" class="empty-row">利用者一覧を取得できませんでした。</td></tr>';
       setStatus('memberStatus','取得に失敗しました：' + error.message,'error');
-      $('memberCountNote').textContent = '管理用SQLの適用状況と、profiles / quiz_attempts の権限を確認してください。';
+      $('memberCountNote').textContent = '利用者一覧の取得に失敗しました。管理用SQLの適用状況を確認してください。';
       return;
     }
     memberRows = Array.isArray(data) ? data : [];
@@ -329,7 +333,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     const body = $('memberRows');
     body.replaceChildren();
     if(!memberRows.length){
-      body.innerHTML = '<tr><td colspan="6" class="empty-row">該当する利用者はいません。</td></tr>';
+      body.innerHTML = '<tr><td colspan="8" class="empty-row">該当する利用者はいません。</td></tr>';
       return;
     }
     memberRows.forEach(function(u){
@@ -337,7 +341,9 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       addCell(tr,u.display_name || '表示名未設定','name-cell');
       addCell(tr,u.email || 'メールアドレスなし','email-cell');
       addCell(tr,fmtNumber(u.total_points) + ' pt','points-cell');
+      addCell(tr,fmtNumber(u.available_points) + ' pt','points-cell');
       addCell(tr,fmtNumber(u.attempt_count) + ' 回');
+      addCell(tr,u.last_participation_at ? fmtDate(u.last_participation_at) : '未参加');
       addCell(tr,fmtDate(u.joined_at));
       const td = document.createElement('td');
       const btn = document.createElement('button');
@@ -354,7 +360,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
   }
   function openGrantPanel(u){
     selectedUser = u;
-    $('grantTarget').textContent = (u.display_name || '表示名未設定') + ' ｜ ' + (u.email || 'メールアドレスなし') + ' ｜ 現在 ' + fmtNumber(u.total_points) + ' pt';
+    $('grantTarget').textContent = (u.display_name || '表示名未設定') + ' ｜ ' + (u.email || 'メールアドレスなし') + ' ｜ 利用可能 ' + fmtNumber(u.available_points) + ' pt';
     $('grantPoints').value = '';
     $('grantReason').value = '';
     setStatus('grantStatus','','info');
@@ -397,12 +403,36 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     });
     setStatus('historyStatus','直近 ' + fmtNumber(rows.length) + ' 件を表示しています。','success');
   }
+  async function setRedemptionFulfillment(item, nextStatus, button){
+    const isCompleting = nextStatus === 'completed';
+    const actionText = isCompleting ? '対応完了' : '未対応';
+    const target = (item.display_name || item.user_email || '利用者') + ' の「' + (item.reward_name || '景品交換') + '」';
+    if(!window.confirm(target + ' の対応状況を「' + actionText + '」に変更します。\n実行しますか？')) return;
+    if(button) button.disabled = true;
+    setStatus('redemptionStatus','対応状況を更新しています…','info');
+    try{
+      const {data,error} = await client.rpc('kredo_admin_update_redemption_fulfillment',{
+        p_redemption_id:item.redemption_id,
+        p_status:nextStatus,
+        p_note:item.fulfillment_note || null
+      });
+      if(error) throw error;
+      await loadRedemptions();
+      setStatus('redemptionStatus','交換ID #' + item.redemption_id + ' の対応状況を「' + actionText + '」に変更しました。','success');
+    }catch(error){
+      setStatus('redemptionStatus','対応状況の更新に失敗しました：' + (error.message || '不明なエラー'),'error');
+      if(button) button.disabled = false;
+    }
+  }
   async function loadRedemptions(){
     setStatus('redemptionStatus','景品交換履歴を読み込み中…','info');
-    $('redemptionRows').innerHTML = '<tr><td colspan="9" class="empty-row">読み込み中…</td></tr>';
-    const {data,error} = await client.rpc('kredo_admin_list_redemptions_refund_state');
+    $('redemptionRows').innerHTML = '<tr><td colspan="10" class="empty-row">読み込み中…</td></tr>';
+    const {data,error} = await client.rpc('kredo_admin_list_redemptions_management',{
+      p_limit:200,
+      p_offset:0
+    });
     if(error){
-      $('redemptionRows').innerHTML = '<tr><td colspan="9" class="empty-row">景品交換履歴を取得できませんでした。</td></tr>';
+      $('redemptionRows').innerHTML = '<tr><td colspan="10" class="empty-row">景品交換履歴を取得できませんでした。</td></tr>';
       setStatus('redemptionStatus','取得に失敗しました：' + error.message,'error');
       return;
     }
@@ -410,7 +440,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     const body = $('redemptionRows');
     body.replaceChildren();
     if(!rows.length){
-      body.innerHTML = '<tr><td colspan="9" class="empty-row">まだサーバーに記録された景品交換はありません。</td></tr>';
+      body.innerHTML = '<tr><td colspan="10" class="empty-row">まだサーバーに記録された景品交換はありません。</td></tr>';
       setStatus('redemptionStatus','景品交換履歴はまだありません。','info');
       return;
     }
@@ -424,6 +454,26 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       addCell(tr,fmtNumber(item.points_refunded) + ' pt');
       addCell(tr,fmtNumber(item.points_refundable) + ' pt','points-cell');
       addCell(tr,fmtNumber(item.balance_after) + ' pt');
+
+      const isCompleted = item.fulfillment_status === 'completed';
+      const statusCell = document.createElement('td');
+      const statusWrap = document.createElement('div');
+      statusWrap.className = 'fulfillment-status-wrap';
+      const badge = document.createElement('span');
+      badge.className = 'fulfillment-badge' + (isCompleted ? ' completed' : '');
+      badge.textContent = isCompleted ? '対応完了' : '未対応';
+      const statusButton = document.createElement('button');
+      statusButton.type = 'button';
+      statusButton.className = 'btn small fulfillment-toggle';
+      statusButton.textContent = isCompleted ? '未対応に戻す' : '対応完了にする';
+      statusButton.addEventListener('click',function(){
+        setRedemptionFulfillment(item,isCompleted ? 'pending' : 'completed',statusButton);
+      });
+      statusWrap.appendChild(badge);
+      statusWrap.appendChild(statusButton);
+      statusCell.appendChild(statusWrap);
+      tr.appendChild(statusCell);
+
       const actionCell = document.createElement('td');
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -435,7 +485,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       tr.appendChild(actionCell);
       body.appendChild(tr);
     });
-    setStatus('redemptionStatus','直近 ' + fmtNumber(rows.length) + ' 件を表示しています。返還可能な交換には「ポイント返還」ボタンが表示されます。','success');
+    setStatus('redemptionStatus','直近 ' + fmtNumber(rows.length) + ' 件を表示しています。対応状況は「対応完了にする／未対応に戻す」で変更できます。','success');
   }
   function openRefundPanel(item){
     selectedRedemption = item;
