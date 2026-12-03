@@ -57,6 +57,7 @@ h1{font-size:27px;line-height:1.3;margin:4px 0 6px}
 .section-head p{font-size:11px;color:var(--muted);margin:4px 0 0}
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:13px}
 .search-input{max-width:390px;flex:1}
+.sort-select{min-width:190px;border:1px solid #bfd6e0;border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit}
 .table-wrap{width:100%;overflow:auto;border:1px solid #e1ecf1;border-radius:12px}
 table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
 thead{background:#f2f9fc;color:#526d7c}
@@ -135,6 +136,24 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       <div class="section-head"><div><h2>利用者・ポイント管理</h2><p>表示名・メールアドレスで検索できます。ポイント付与は理由を記録します。</p></div><button type="button" class="btn secondary small" id="exportCsv">一覧をCSV出力</button></div>
       <div class="toolbar">
         <input id="memberSearch" class="search-input" type="search" placeholder="表示名またはメールアドレスで検索">
+        <label for="memberSort" style="font-size:12px;font-weight:800">並び替え</label>
+        <select id="memberSort" class="sort-select" aria-label="利用者一覧の並び替え">
+          <option value="server">標準順</option>
+          <option value="name_asc">表示名（あ→ん）</option>
+          <option value="name_desc">表示名（ん→あ）</option>
+          <option value="total_desc">累計ポイントが多い順</option>
+          <option value="total_asc">累計ポイントが少ない順</option>
+          <option value="available_desc">利用可能ポイントが多い順</option>
+          <option value="available_asc">利用可能ポイントが少ない順</option>
+          <option value="attempts_desc">参加回数が多い順</option>
+          <option value="attempts_asc">参加回数が少ない順</option>
+          <option value="last_desc">最終参加日が新しい順</option>
+          <option value="last_asc">最終参加日が古い順</option>
+          <option value="remaining_desc">残り交換回数が多い順</option>
+          <option value="remaining_asc">残り交換回数が少ない順</option>
+          <option value="joined_desc">登録日が新しい順</option>
+          <option value="joined_asc">登録日が古い順</option>
+        </select>
         <button type="button" id="searchMembers" class="btn">検索</button>
         <button type="button" id="reloadMembers" class="btn secondary">再読み込み</button>
       </div>
@@ -331,6 +350,41 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     setStatus('memberStatus',memberRows.length ? '利用者一覧を更新しました。' : '該当する利用者はいません。', memberRows.length ? 'success' : 'info');
     $('memberCountNote').textContent = '表示件数：' + fmtNumber(memberRows.length) + '件（検索結果は最大200件）';
   }
+  function getSortedMemberRows(){
+    const sortKey = $('memberSort').value;
+    const indexed = memberRows.map(function(user,index){ return {user:user,index:index}; });
+    const numberValue = function(user,key){ return Number(user[key]) || 0; };
+    const dateValue = function(value){ return value ? new Date(value).getTime() : null; };
+    const remainingValue = function(user){ return Math.max(0, 2 - numberValue(user,'monthly_redemption_count')); };
+    const compareNullableDates = function(a,b,direction){
+      const av = dateValue(a);
+      const bv = dateValue(b);
+      if(av == null && bv == null) return 0;
+      if(av == null) return 1;
+      if(bv == null) return -1;
+      return (av - bv) * direction;
+    };
+    const comparators = {
+      name_asc: function(a,b){ return String(a.display_name || '').localeCompare(String(b.display_name || ''),'ja'); },
+      name_desc: function(a,b){ return String(b.display_name || '').localeCompare(String(a.display_name || ''),'ja'); },
+      total_desc: function(a,b){ return numberValue(b,'total_points') - numberValue(a,'total_points'); },
+      total_asc: function(a,b){ return numberValue(a,'total_points') - numberValue(b,'total_points'); },
+      available_desc: function(a,b){ return numberValue(b,'available_points') - numberValue(a,'available_points'); },
+      available_asc: function(a,b){ return numberValue(a,'available_points') - numberValue(b,'available_points'); },
+      attempts_desc: function(a,b){ return numberValue(b,'attempt_count') - numberValue(a,'attempt_count'); },
+      attempts_asc: function(a,b){ return numberValue(a,'attempt_count') - numberValue(b,'attempt_count'); },
+      last_desc: function(a,b){ return compareNullableDates(a.last_participation_at,b.last_participation_at,-1); },
+      last_asc: function(a,b){ return compareNullableDates(a.last_participation_at,b.last_participation_at,1); },
+      remaining_desc: function(a,b){ return remainingValue(b) - remainingValue(a); },
+      remaining_asc: function(a,b){ return remainingValue(a) - remainingValue(b); },
+      joined_desc: function(a,b){ return compareNullableDates(a.joined_at,b.joined_at,-1); },
+      joined_asc: function(a,b){ return compareNullableDates(a.joined_at,b.joined_at,1); }
+    };
+    const compare = comparators[sortKey];
+    if(!compare) return indexed.map(function(entry){ return entry.user; });
+    indexed.sort(function(a,b){ return compare(a.user,b.user) || a.index - b.index; });
+    return indexed.map(function(entry){ return entry.user; });
+  }
   function renderMembers(){
     const body = $('memberRows');
     body.replaceChildren();
@@ -338,7 +392,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       body.innerHTML = '<tr><td colspan="9" class="empty-row">該当する利用者はいません。</td></tr>';
       return;
     }
-    memberRows.forEach(function(u){
+    getSortedMemberRows().forEach(function(u){
       const tr = document.createElement('tr');
       addCell(tr,u.display_name || '表示名未設定','name-cell');
       addCell(tr,u.email || 'メールアドレスなし','email-cell');
@@ -623,7 +677,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
   function exportCsv(){
     if(!memberRows.length){ setStatus('memberStatus','出力する利用者データがありません。','error'); return; }
     const rows = [['表示名','メールアドレス','累計ポイント','利用可能ポイント','参加回数','最終参加日','今月の残り交換回数','登録日','プロフィール有無']];
-    memberRows.forEach(function(u){
+    getSortedMemberRows().forEach(function(u){
       rows.push([u.display_name,u.email,u.total_points,u.available_points,u.attempt_count,u.last_participation_at,Math.max(0, 2 - Number(u.monthly_redemption_count || 0)) + '/2',u.joined_at,u.has_profile ? 'あり' : 'なし']);
     });
     const csv = '\uFEFF' + rows.map(function(row){ return row.map(csvEscape).join(','); }).join('\r\n');
@@ -662,6 +716,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
   document.querySelectorAll('.switchAccount').forEach(function(button){ button.addEventListener('click',switchAccount); });
   $('logoutTop').addEventListener('click',switchAccount);
   $('searchMembers').addEventListener('click',loadMembers);
+  $('memberSort').addEventListener('change',renderMembers);
   $('reloadMembers').addEventListener('click',loadMembers);
   $('memberSearch').addEventListener('keydown',function(event){ if(event.key === 'Enter'){ event.preventDefault(); loadMembers(); } });
   $('exportCsv').addEventListener('click',exportCsv);
