@@ -2571,16 +2571,18 @@ const ROOM_TAB_META={theme:{title:'家具・テーマ'},wall:{title:'壁紙'},fl
 function pointHistoryKey(){return 'kredoPointHistory:'+(currentUser?.id||getLocalAccount()?.id||'guest')}function loadPointHistory(){try{const x=JSON.parse(localStorage.getItem(pointHistoryKey())||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}function savePointHistory(h){localStorage.setItem(pointHistoryKey(),JSON.stringify(h.slice(-100)))}function addPointHistory(type,name,points,detail,key){const h=loadPointHistory();if(key&&h.some(x=>x.key===key))return;h.push({type,name,points:Number(points||0),detail:detail||'',date:new Date().toLocaleString('ja-JP'),key:key||''});savePointHistory(h)}async function fetchServerPointHistory(){
   if(!isAuthenticatedPlayer()||!supabaseClient)return [];
   const uid=currentUser.id;
-  const [attemptsResult,redemptionsResult,adjustmentsResult]=await Promise.all([
+  const [attemptsResult,redemptionsResult,adjustmentsResult,refundsResult]=await Promise.all([
     supabaseClient.from('quiz_attempts').select('id,quest_date,correct_count,total_questions,boss_cleared,points,completed_at').eq('user_id',uid).order('completed_at',{ascending:false}),
     supabaseClient.from('kredo_reward_redemptions').select('id,reward_name,points_spent,redeemed_at').eq('user_id',uid).order('redeemed_at',{ascending:false}),
-    supabaseClient.from('kredo_admin_point_adjustments').select('id,points_added,reason,created_at').eq('user_id',uid).order('created_at',{ascending:false})
+    supabaseClient.from('kredo_admin_point_adjustments').select('id,points_added,reason,created_at').eq('user_id',uid).order('created_at',{ascending:false}),
+    supabaseClient.rpc('kredo_user_reward_refund_history')
   ]);
-  if(attemptsResult.error)throw attemptsResult.error;if(redemptionsResult.error)throw redemptionsResult.error;if(adjustmentsResult.error)throw adjustmentsResult.error;
+  if(attemptsResult.error)throw attemptsResult.error;if(redemptionsResult.error)throw redemptionsResult.error;if(adjustmentsResult.error)throw adjustmentsResult.error;if(refundsResult.error)throw refundsResult.error;
   const rows=[];
   (attemptsResult.data||[]).forEach(x=>rows.push({id:'quiz-'+x.id,type:'earn',name:'クエスト獲得',points:Math.max(0,Number(x.points)||0),detail:'正解 '+Number(x.correct_count||0)+' / '+Number(x.total_questions||0)+'問'+(x.boss_cleared?'・BOSSクリア':''),timestamp:x.completed_at||x.quest_date,date:new Date(x.completed_at||x.quest_date+'T00:00:00').toLocaleString('ja-JP')}));
   (adjustmentsResult.data||[]).forEach(x=>rows.push({id:'adjust-'+x.id,type:'earn',name:'ポイント調整',points:Math.max(0,Number(x.points_added)||0),detail:x.reason||'管理者によるポイント加算',timestamp:x.created_at,date:new Date(x.created_at).toLocaleString('ja-JP')}));
   (redemptionsResult.data||[]).forEach(x=>rows.push({id:'redeem-'+x.id,type:'spend',name:x.reward_name||'特典交換',points:Math.max(0,Number(x.points_spent)||0),detail:'特典交換',timestamp:x.redeemed_at,date:new Date(x.redeemed_at).toLocaleString('ja-JP')}));
+  (refundsResult.data||[]).forEach(x=>rows.push({id:'refund-'+x.refund_id,type:'earn',name:'景品交換ポイント返還',points:Math.max(0,Number(x.points_refunded)||0),detail:(x.reward_name||'景品交換')+'｜'+(x.reason||'管理者による返還'),timestamp:x.created_at,date:new Date(x.created_at).toLocaleString('ja-JP')}));
   rows.sort((a,b)=>new Date(b.timestamp).getTime()-new Date(a.timestamp).getTime());return rows;
 }
 async function renderPointHistory(){
