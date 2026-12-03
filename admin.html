@@ -141,11 +141,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       <div id="memberStatus" class="status" aria-live="polite"></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>表示名</th><th>メールアドレス</th><th>累計ポイント</th><th>利用可能ポイント</th><th>参加回数</th><th>最終参加日</th><th>今月の交換回数</th><th>登録日</th><th>操作</th></tr></thead>
+          <thead><tr><th>表示名</th><th>メールアドレス</th><th>累計ポイント</th><th>利用可能ポイント</th><th>参加回数</th><th>最終参加日</th><th>今月の残り交換回数</th><th>登録日</th><th>操作</th></tr></thead>
           <tbody id="memberRows"><tr><td colspan="9" class="empty-row">読み込み中…</td></tr></tbody>
         </table>
       </div>
-      <p class="mini-note" id="memberCountNote">最大200件まで表示します。今月の交換回数は日本時間で集計し、利用者ごとの上限は2回です。</p>
+      <p class="mini-note" id="memberCountNote">最大200件まで表示します。今月の残り交換回数を日本時間で集計して表示します。全額返還済みの交換は枠を消費せず、利用者ごとの上限は2回です。</p>
       <div id="grantPanel" class="grant-panel hidden">
         <h3>ポイントを付与</h3><div id="grantTarget" class="grant-user"></div>
         <div class="btn-row" style="margin:0 0 10px"><button type="button" id="paperQuizPreset" class="btn secondary small">紙クイズ提出分 +5pt</button></div>
@@ -346,7 +346,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       addCell(tr,fmtNumber(u.available_points) + ' pt','points-cell');
       addCell(tr,fmtNumber(u.attempt_count) + ' 回');
       addCell(tr,u.last_participation_at ? fmtDate(u.last_participation_at) : '未参加');
-      addCell(tr,fmtNumber(u.monthly_redemption_count) + '/2');
+      addCell(tr,fmtNumber(Math.max(0, 2 - Number(u.monthly_redemption_count || 0))) + '/2');
       addCell(tr,fmtDate(u.joined_at));
       const td = document.createElement('td');
       const btn = document.createElement('button');
@@ -622,9 +622,9 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
   }
   function exportCsv(){
     if(!memberRows.length){ setStatus('memberStatus','出力する利用者データがありません。','error'); return; }
-    const rows = [['表示名','メールアドレス','累計ポイント','利用可能ポイント','参加回数','最終参加日','今月の交換回数','登録日','プロフィール有無']];
+    const rows = [['表示名','メールアドレス','累計ポイント','利用可能ポイント','参加回数','最終参加日','今月の残り交換回数','登録日','プロフィール有無']];
     memberRows.forEach(function(u){
-      rows.push([u.display_name,u.email,u.total_points,u.available_points,u.attempt_count,u.last_participation_at,u.monthly_redemption_count + '/2',u.joined_at,u.has_profile ? 'あり' : 'なし']);
+      rows.push([u.display_name,u.email,u.total_points,u.available_points,u.attempt_count,u.last_participation_at,Math.max(0, 2 - Number(u.monthly_redemption_count || 0)) + '/2',u.joined_at,u.has_profile ? 'あり' : 'なし']);
     });
     const csv = '\uFEFF' + rows.map(function(row){ return row.map(csvEscape).join(','); }).join('\r\n');
     const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
