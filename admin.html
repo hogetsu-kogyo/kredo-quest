@@ -94,6 +94,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
 .question-credo-options label{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #d7e6ed;border-radius:11px;background:#f7fbfd;font-weight:800}
 .question-credo-options input{accent-color:var(--blue);width:16px;height:16px}
 .question-author{border:1px solid #d7e6ed;background:#f7fbfd;border-radius:11px;padding:11px 12px;color:#31576a;font-weight:800}
+.bonus-date-form{margin-top:14px}
+.btn.danger{background:#fff5f5;border-color:#efbcbc;color:#ad2727}.btn.danger:hover{background:#ffe9e9}
 @media(max-width:720px){.site-header{padding:14px}.brand{font-size:15px}.header-inner{align-items:flex-start}.header-actions{flex-direction:column;align-items:flex-end;gap:7px}main{width:calc(100% - 20px);margin-top:18px}.card{padding:15px}.stat-grid{grid-template-columns:1fr;gap:9px}.stat-card{padding:13px}.stat-value{font-size:24px}.section-head{flex-direction:column}.grant-grid,.question-form-grid,.question-credo-options{grid-template-columns:1fr}.question-form-grid .full{grid-column:auto}h1{font-size:23px}}
 </style>
 </head>
@@ -141,6 +143,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     <nav class="admin-tabs" role="tablist" aria-label="管理メニュー">
       <button type="button" id="userTabButton" class="admin-tab active" role="tab" aria-selected="true" aria-controls="userTabPanel">ユーザー</button>
       <button type="button" id="questionTabButton" class="admin-tab" role="tab" aria-selected="false" aria-controls="questionTabPanel">問題集</button>
+      <button type="button" id="bonusTabButton" class="admin-tab" role="tab" aria-selected="false" aria-controls="bonusTabPanel">ポイント2倍日</button>
     </nav>
     <div id="userTabPanel" role="tabpanel" aria-labelledby="userTabButton">
     <div class="stat-grid">
@@ -306,6 +309,36 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
         <div id="questionFormStatus" class="status" aria-live="polite"></div>
       </section>
     </section>
+
+    <section id="bonusTabPanel" class="hidden" role="tabpanel" aria-labelledby="bonusTabButton">
+      <section class="card section-card">
+        <div class="section-head">
+          <div><h2>ポイント2倍デー設定</h2><p>毎週水曜日は自動でクエスト獲得ポイントが2倍になります。会社休業日に重なる水曜日は、休業日と振替先を登録してください。</p></div>
+        </div>
+        <div class="production-note">
+          通常の水曜日は自動適用です。休業日の振替を登録すると、その水曜日は通常扱いになり、指定した振替日が2倍になります。振替先には次の営業日を指定してください。ログインボーナス・管理者によるポイント付与・景品交換は対象外です。
+        </div>
+        <form id="bonusExceptionForm" class="bonus-date-form">
+          <div class="question-form-grid">
+            <div class="field"><label for="bonusClosedDate">休業となる水曜日</label><input type="date" id="bonusClosedDate" required></div>
+            <div class="field"><label for="bonusMakeupDate">振替先（次の営業日）</label><input type="date" id="bonusMakeupDate" required></div>
+            <div class="field full"><label for="bonusReason">理由・メモ</label><input type="text" id="bonusReason" maxlength="120" value="会社休業日のため振替" placeholder="例：年末年始休業"></div>
+          </div>
+          <div class="btn-row"><button type="submit" class="btn" id="saveBonusException">振替日を登録する</button></div>
+        </form>
+        <div id="bonusExceptionStatus" class="status" aria-live="polite"></div>
+      </section>
+      <section class="card section-card">
+        <div class="section-head"><div><h2>登録済みの振替設定</h2><p>登録内容は、ポイント付与時にサーバー側で確認されます。</p></div><button type="button" id="reloadBonusExceptions" class="btn secondary small">再読み込み</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>休業日（水曜日）</th><th>振替日</th><th>理由</th><th>操作</th></tr></thead>
+            <tbody id="bonusExceptionRows"><tr><td colspan="4" class="empty-row">読み込み中…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="mini-note">振替設定を削除すると、該当する水曜日は通常の2倍デーに戻ります。</p>
+      </section>
+    </section>
   </section>
 </main>
 <footer>抱月クレドクエスト 管理センター · Supabaseの管理者権限があるアカウントのみ利用できます。</footer>
@@ -362,14 +395,20 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     $('logoutTop').classList.remove('hidden');
   }
   function setAdminTab(tab){
-    const users = tab !== 'questions';
+    const users = tab === 'users';
+    const questions = tab === 'questions';
+    const bonuses = tab === 'bonuses';
     $('userTabPanel').classList.toggle('hidden', !users);
-    $('questionTabPanel').classList.toggle('hidden', users);
+    $('questionTabPanel').classList.toggle('hidden', !questions);
+    $('bonusTabPanel').classList.toggle('hidden', !bonuses);
     $('userTabButton').classList.toggle('active', users);
-    $('questionTabButton').classList.toggle('active', !users);
+    $('questionTabButton').classList.toggle('active', questions);
+    $('bonusTabButton').classList.toggle('active', bonuses);
     $('userTabButton').setAttribute('aria-selected', users ? 'true' : 'false');
-    $('questionTabButton').setAttribute('aria-selected', users ? 'false' : 'true');
-    if(!users) loadQuestions();
+    $('questionTabButton').setAttribute('aria-selected', questions ? 'true' : 'false');
+    $('bonusTabButton').setAttribute('aria-selected', bonuses ? 'true' : 'false');
+    if(questions) loadQuestions();
+    if(bonuses) loadPointBonusExceptions();
   }
   async function switchAccount(){
     if(client) await client.auth.signOut();
@@ -797,6 +836,79 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     setStatus('questionStatus',questionRows.length ? '問題集を更新しました。' : '該当する問題はありません。',questionRows.length ? 'success' : 'info');
     $('questionCountNote').textContent = '表示件数：' + fmtNumber(questionRows.length) + '問。正解と作成者は管理者のみ確認できます。';
   }
+  function formatBonusDate(value){
+    if(!value) return '—';
+    const parts=String(value).split('-').map(Number);
+    if(parts.length!==3||parts.some(n=>!Number.isFinite(n))) return String(value);
+    return parts[0]+'年'+parts[1]+'月'+parts[2]+'日';
+  }
+  async function loadPointBonusExceptions(){
+    setStatus('bonusExceptionStatus','振替設定を読み込み中…','info');
+    $('bonusExceptionRows').innerHTML='<tr><td colspan="4" class="empty-row">読み込み中…</td></tr>';
+    const {data,error}=await client.rpc('kredo_admin_list_point_bonus_exceptions');
+    if(error){
+      $('bonusExceptionRows').innerHTML='<tr><td colspan="4" class="empty-row">振替設定を取得できませんでした。</td></tr>';
+      setStatus('bonusExceptionStatus','取得に失敗しました：'+error.message,'error');
+      return;
+    }
+    const rows=Array.isArray(data)?data:[];
+    $('bonusExceptionRows').replaceChildren();
+    if(!rows.length){
+      $('bonusExceptionRows').innerHTML='<tr><td colspan="4" class="empty-row">登録されている振替設定はありません。</td></tr>';
+    }else{
+      rows.forEach(function(item){
+        const tr=document.createElement('tr');
+        addCell(tr,formatBonusDate(item.closed_wednesday));
+        addCell(tr,formatBonusDate(item.makeup_date));
+        addCell(tr,item.reason||'会社休業日のため振替');
+        const actionCell=document.createElement('td');
+        const button=document.createElement('button');
+        button.type='button';button.className='btn danger small';button.textContent='削除';
+        button.addEventListener('click',function(){deletePointBonusException(item.closed_wednesday);});
+        actionCell.appendChild(button);tr.appendChild(actionCell);
+        $('bonusExceptionRows').appendChild(tr);
+      });
+    }
+    setStatus('bonusExceptionStatus',rows.length+'件の振替設定を読み込みました。','success');
+  }
+  async function savePointBonusException(event){
+    event.preventDefault();
+    const closed=$('bonusClosedDate').value;
+    const makeup=$('bonusMakeupDate').value;
+    const reason=$('bonusReason').value.trim();
+    if(!closed||!makeup){setStatus('bonusExceptionStatus','休業日と振替日を入力してください。','error');return;}
+    const closedDate=new Date(closed+'T12:00:00');
+    if(closedDate.getDay()!==3){setStatus('bonusExceptionStatus','休業日は水曜日を指定してください。','error');return;}
+    if(makeup<=closed){setStatus('bonusExceptionStatus','振替日は休業日より後の日付を指定してください。','error');return;}
+    $('saveBonusException').disabled=true;
+    setStatus('bonusExceptionStatus','振替設定を保存しています…','info');
+    try{
+      const {error}=await client.rpc('kredo_admin_set_point_bonus_exception',{
+        p_closed_wednesday:closed,
+        p_makeup_date:makeup,
+        p_reason:reason||'会社休業日のため振替'
+      });
+      if(error)throw error;
+      $('bonusExceptionForm').reset();
+      $('bonusReason').value='会社休業日のため振替';
+      setStatus('bonusExceptionStatus','振替設定を保存しました。','success');
+      await loadPointBonusExceptions();
+    }catch(error){
+      setStatus('bonusExceptionStatus','保存に失敗しました：'+(error.message||'不明なエラー'),'error');
+    }finally{$('saveBonusException').disabled=false;}
+  }
+  async function deletePointBonusException(closedDate){
+    if(!window.confirm(formatBonusDate(closedDate)+' の振替設定を削除しますか？\n削除すると、この水曜日は通常のポイント2倍デーに戻ります。'))return;
+    try{
+      const {data,error}=await client.rpc('kredo_admin_delete_point_bonus_exception',{p_closed_wednesday:closedDate});
+      if(error)throw error;
+      if(data!==true)throw new Error('削除対象の設定が見つかりませんでした。');
+      setStatus('bonusExceptionStatus','振替設定を削除しました。','success');
+      await loadPointBonusExceptions();
+    }catch(error){
+      setStatus('bonusExceptionStatus','削除に失敗しました：'+(error.message||'不明なエラー'),'error');
+    }
+  }
   function resetQuestionForm(){
     $('questionForm').reset();
     $('questionLevel').value = '初級';
@@ -880,6 +992,9 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
 
   $('userTabButton').addEventListener('click',function(){setAdminTab('users');});
   $('questionTabButton').addEventListener('click',function(){setAdminTab('questions');});
+  $('bonusTabButton').addEventListener('click',function(){setAdminTab('bonuses');});
+  $('bonusExceptionForm').addEventListener('submit',savePointBonusException);
+  $('reloadBonusExceptions').addEventListener('click',loadPointBonusExceptions);
   $('openQuestionForm').addEventListener('click',openQuestionForm);
   $('cancelQuestionForm').addEventListener('click',function(){$('questionFormPanel').classList.add('hidden');});
   $('questionForm').addEventListener('submit',submitQuestion);
