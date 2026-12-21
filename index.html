@@ -801,7 +801,7 @@ body{display:flex;justify-content:center}
       const snapshot=syncSafePointDisplay();
       if(!snapshot.user||snapshot.user.demo){pointExchangeModal('ログインが必要です','ポイント交換はログイン済みアカウントのみ利用できます。','alert');return;}
       if(snapshot.loading){pointExchangeModal('残高を確認中です','ポイント残高の確認が終わってから、もう一度お試しください。','alert');return;}
-      if(snapshot.available<cost){pointExchangeModal('ポイントが足りません','現在 <strong>'+snapshot.available+' pt</strong>です。<br>交換には <strong>'+cost+' pt</strong>必要です。','alert');return;}
+      // The database RPC is the source of truth; do not reject from a possibly stale browser balance.
       if(typeof supabaseClient==='undefined'||!supabaseClient){pointExchangeModal('交換できませんでした','サーバーに接続できません。ポイントは消費されていません。','alert');return;}
       safeExchangeBusy=true;
       try{
@@ -820,17 +820,27 @@ body{display:flex;justify-content:center}
       }catch(error){
         console.error('Reward redemption error:',error);
         const message=String(error&&error.message?error.message:error);
-        if(/insufficient_points/i.test(message))pointExchangeModal('ポイントが足りません','現在のポイント残高を確認してください。ポイントは消費されていません。','alert');
+        if(/insufficient_points/i.test(message)){
+          let currentText='現在のポイント残高を取得できませんでした。';
+          try{
+            const latest=await refreshServerPointBalance();
+            if(latest&&latest.userId===snapshot.uid){
+              const available=Math.max(0,(Number(latest.total)||0)-(Number(latest.spent)||0));
+              currentText='現在 <strong>'+available.toLocaleString('ja-JP')+' pt</strong>です。';
+            }
+          }catch(refreshError){console.warn('Balance refresh after insufficient-points response failed',refreshError);}
+          pointExchangeModal('ポイントが足りません',currentText+'<br>交換には <strong>'+Number(cost).toLocaleString('ja-JP')+' pt</strong>必要です。<br>ポイントは消費されていません。','alert');
+        }
         else if(/login_required/i.test(message))pointExchangeModal('ログインが必要です','ポイント交換はログイン済みアカウントのみ利用できます。','alert');
         else if(/monthly_redemption_limit_reached/i.test(message))pointExchangeModal('今月の交換上限に達しました','ポイント交換は毎月2回までです。<br>今月の交換回数が上限に達したため、来月またご利用ください。<br>ポイントは消費されていません。','alert');
-        else pointExchangeModal('交換に失敗しました','交換処理を完了できませんでした。ポイントは消費されていません。','alert');
+        else pointExchangeModal('交換結果を確認できません','交換処理の結果を確認できませんでした。二重交換を防ぐため、ポイント残高と交換履歴を確認してください。交換記録がない場合に再度お試しください。','alert');
       }finally{safeExchangeBusy=false;}
     };
     window.__pointExchangeClick=function(id,cost,name){
       const snapshot=syncSafePointDisplay();
       if(!snapshot.user||snapshot.user.demo){pointExchangeModal('ログインが必要です','ポイント交換はログイン済みアカウントのみ利用できます。','alert');return;}
       if(snapshot.loading){pointExchangeModal('残高を確認中です','ポイント残高の確認が終わってから、もう一度お試しください。','alert');return;}
-      if(snapshot.available<cost){pointExchangeModal('ポイントが足りません','現在 <strong>'+snapshot.available+' pt</strong>です。<br>交換には <strong>'+cost+' pt</strong>必要です。','alert');return;}
+      // The database RPC is the source of truth; do not reject from a possibly stale browser balance.
       pointExchangeModal('交換しますか？','「'+esc(name)+'」と交換しますか？<br><strong>'+cost+' pt</strong>を使用します。','confirm',function(){window.__safeCompletePointExchange(id,cost,name)});
     };
 
@@ -2894,7 +2904,7 @@ function openQuestStage(stage){
 function showToast(t){const x=document.getElementById('toast');x.textContent=t;x.style.display='block';clearTimeout(window.__toast);window.__toast=setTimeout(()=>x.style.display='none',1200)}
 </script>
 <script src="i18n.js"></script>
-<script src="redemption-tracker.js?v=20261009"></script>
+<script src="redemption-tracker.js?v=20261221-1"></script>
 
 <script>
 // PROFILE ICON: verify the stored image is actually loadable before reporting success.
