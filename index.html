@@ -412,7 +412,7 @@ body{display:flex;justify-content:center}
   .boss-defeat-overlay.is-active,.boss-defeat-overlay.is-active .boss-defeat-rays,.boss-defeat-overlay.is-active .boss-defeat-ring,.boss-defeat-overlay.is-active .boss-defeat-content,.boss-defeat-overlay.is-active .boss-defeat-slash{animation-duration:1.2s!important}
 }
 </style>
-<link rel="stylesheet" href="./quiz-submissions.css?v=20261223">
+<link rel="stylesheet" href="./quiz-submissions.css?v=20261224">
 </head>
 <body>
 <div class="app">
@@ -724,8 +724,17 @@ body{display:flex;justify-content:center}
             </select>
           </div>
           <div class="quiz-submission-points"><div>クイズ投稿 +2 pt</div><div>4択完成 +1 pt</div></div>
-          <button class="quiz-submission-submit" type="submit" id="quizSubmissionSubmit">投稿内容を送信する</button>
+          <button class="quiz-submission-submit" type="submit" id="quizSubmissionSubmit">投稿内容を確認する</button>
         </form>
+      </section>
+      <section id="quizSubmissionPreviewCard" class="quiz-submission-card quiz-submission-preview hidden" aria-live="polite">
+        <h3>投稿内容の確認</h3>
+        <p class="quiz-submission-lead" style="margin:0 0 12px">内容を確認してください。修正する場合は戻って編集できます。</p>
+        <div id="quizSubmissionPreviewContent" class="quiz-submission-preview-content"></div>
+        <div class="quiz-submission-preview-actions">
+          <button type="button" id="quizSubmissionEdit" class="quiz-submission-edit">戻って修正する</button>
+          <button type="button" id="quizSubmissionConfirm" class="quiz-submission-submit">この内容で投稿する</button>
+        </div>
       </section>
       <section class="quiz-submission-card">
         <h3>あなたのクイズ投稿履歴</h3>
@@ -3081,6 +3090,6 @@ if(new URLSearchParams(location.search).get('bossEffectPreview')==='1'){
   setTimeout(()=>playBossDefeatEffect(),350);
 }
 </script>
-  <script src="./quiz-submissions.js?v=20261223" defer></script>
+  <script src="./quiz-submissions.js?v=20261224" defer></script>
 </body>
 </html>

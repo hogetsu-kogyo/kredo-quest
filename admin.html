@@ -126,6 +126,15 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
 @media(max-width:520px){.quiz-review-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.quiz-review-actions button{flex:1}}
 .btn.danger{background:#fff5f5;border-color:#efbcbc;color:#ad2727}.btn.danger:hover{background:#ffe9e9}
 @media(max-width:720px){.site-header{padding:14px}.brand{font-size:15px}.header-inner{align-items:flex-start}.header-actions{flex-direction:column;align-items:flex-end;gap:7px}main{width:calc(100% - 20px);margin-top:18px}.card{padding:15px}.stat-grid{grid-template-columns:1fr;gap:9px}.stat-card{padding:13px}.stat-value{font-size:24px}.section-head{flex-direction:column}.grant-grid,.question-form-grid,.question-credo-options{grid-template-columns:1fr}.question-form-grid .full{grid-column:auto}h1{font-size:23px}}
+
+.quiz-review-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#f4f9fb}
+.quiz-review-subtab{border:0;border-radius:10px;padding:10px 16px;background:transparent;color:var(--muted);font-size:12px;font-weight:900;cursor:pointer}
+.quiz-review-subtab.active{background:#dff2fb;color:var(--blue-dark);box-shadow:0 2px 6px rgba(17,65,86,.08)}
+.quiz-submission-list-table td{vertical-align:top;white-space:normal}
+.quiz-submission-list-table .question-title{min-width:240px;font-weight:800;color:var(--ink)}
+.quiz-submission-list-table .points-cell{white-space:nowrap;font-weight:900;color:var(--green)}
+.quiz-submission-overview-note{margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.6}
+
 </style>
 </head>
 <body>
@@ -370,6 +379,31 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
       </section>
     </section>
     <section id="quizReviewTabPanel" class="hidden" role="tabpanel" aria-labelledby="quizReviewTabButton">
+      <nav class="quiz-review-subtabs" role="tablist" aria-label="クイズ投稿メニュー">
+        <button type="button" id="quizSubmissionListTabButton" class="quiz-review-subtab" role="tab" aria-selected="false" aria-controls="quizSubmissionListPanel">投稿一覧</button>
+        <button type="button" id="quizReviewerTabButton" class="quiz-review-subtab" role="tab" aria-selected="false" aria-controls="quizReviewerPanel">弓指さんの検討・採用 <span id="quizReviewerTabCount"></span></button>
+      </nav>
+      <section id="quizSubmissionListPanel" class="card section-card hidden" role="tabpanel" aria-labelledby="quizSubmissionListTabButton">
+        <div class="section-head">
+          <div><h2>クイズ投稿一覧</h2><p>社員から届いた投稿を一覧で確認できます。審査結果や投稿内容を参照するための一覧です。</p></div>
+          <button type="button" id="reloadQuizSubmissionOverview" class="btn secondary small">一覧を更新</button>
+        </div>
+        <div class="quiz-review-counts">
+          <div><small>送信済み</small><strong id="quizSubmissionOverviewSubmitted">0</strong></div>
+          <div><small>検討中</small><strong id="quizSubmissionOverviewUnderReview">0</strong></div>
+          <div><small>採用</small><strong id="quizSubmissionOverviewAccepted">0</strong></div>
+          <div><small>不採用</small><strong id="quizSubmissionOverviewRejected">0</strong></div>
+        </div>
+        <p class="quiz-submission-overview-note">投稿者・関連クレド・問題文・4択の有無・現在のステータス・投稿時ポイントを確認できます。採用判断は「弓指さんの検討・採用」タブで行います。</p>
+        <div id="quizSubmissionOverviewStatus" class="status" aria-live="polite"></div>
+        <div class="table-wrap">
+          <table class="quiz-submission-list-table">
+            <thead><tr><th>投稿日時</th><th>投稿者／関連クレド</th><th>問題文</th><th>4択</th><th>ステータス</th><th>投稿pt</th></tr></thead>
+            <tbody id="quizSubmissionOverviewRows"><tr><td colspan="6" class="empty-row">投稿を読み込み中…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="quizReviewerPanel" class="hidden" role="tabpanel" aria-labelledby="quizReviewerTabButton">
       <section class="card section-card">
         <div class="section-head">
           <div><h2>クイズ投稿の検討・採用</h2><p>投稿内容を確認し、検討中・採用・不採用を判断します。判断理由や補足コメントも投稿者へ表示されます。</p></div>
@@ -410,6 +444,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
             </div>
           </div>
         </div>
+      </section>
       </section>
     </section>
   </section>
@@ -490,7 +525,20 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     $('quizReviewTabButton').setAttribute('aria-selected', reviews ? 'true' : 'false');
     if(questions) loadQuestions();
     if(bonuses) loadPointBonusExceptions();
-    if(reviews) loadQuizSubmissions();
+    if(reviews){
+      setQuizSubmissionSubTab(isQuizReviewerAccount ? 'review' : 'list');
+      loadQuizSubmissions();
+    }
+  }
+  function setQuizSubmissionSubTab(tab){
+    const list=tab==='list';
+    $('quizSubmissionListPanel').classList.toggle('hidden',!list);
+    $('quizReviewerPanel').classList.toggle('hidden',list);
+    $('quizSubmissionListTabButton').classList.toggle('active',list);
+    $('quizReviewerTabButton').classList.toggle('active',!list);
+    $('quizSubmissionListTabButton').setAttribute('aria-selected',list?'true':'false');
+    $('quizReviewerTabButton').setAttribute('aria-selected',list?'false':'true');
+    if(list && isAdminAccount) renderQuizSubmissionOverview();
   }
   async function switchAccount(){
     if(client) await client.auth.signOut();
@@ -518,7 +566,9 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     $('userTabButton').classList.toggle('hidden', !isAdminAccount);
     $('questionTabButton').classList.toggle('hidden', !isAdminAccount);
     $('bonusTabButton').classList.toggle('hidden', !isAdminAccount);
-    $('quizReviewTabButton').classList.toggle('hidden', !isQuizReviewerAccount);
+    $('quizReviewTabButton').classList.toggle('hidden', !(isAdminAccount || isQuizReviewerAccount));
+    $('quizSubmissionListTabButton').classList.toggle('hidden', !isAdminAccount);
+    $('quizReviewerTabButton').classList.toggle('hidden', !isQuizReviewerAccount);
     $('userTabPanel').classList.toggle('hidden', !isAdminAccount);
     $('questionTabPanel').classList.toggle('hidden', !isAdminAccount);
     $('bonusTabPanel').classList.toggle('hidden', !isAdminAccount);
@@ -537,9 +587,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
 
     if(isAdminAccount){
       setAdminTab('users');
-      await Promise.allSettled([loadDashboard(),loadMembers(),loadHistory(),loadRedemptions(),loadRefundHistory()]);
-    }else{
+      await Promise.allSettled([loadDashboard(),loadMembers(),loadHistory(),loadRedemptions(),loadRefundHistory(),loadQuizSubmissions()]);
+    }else if(isQuizReviewerAccount){
       setAdminTab('reviews');
+      setQuizSubmissionSubTab('review');
     }
   }
   async function loadDashboard(){
@@ -1027,7 +1078,13 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     $('quizReviewUnderReviewCount').textContent=fmtNumber(count('under_review'));
     $('quizReviewAcceptedCount').textContent=fmtNumber(count('accepted'));
     $('quizReviewRejectedCount').textContent=fmtNumber(count('rejected'));
-    $('quizReviewTabCount').textContent=' ' + fmtNumber(count('submitted')+count('under_review'));
+    $('quizSubmissionOverviewSubmitted').textContent=fmtNumber(count('submitted'));
+    $('quizSubmissionOverviewUnderReview').textContent=fmtNumber(count('under_review'));
+    $('quizSubmissionOverviewAccepted').textContent=fmtNumber(count('accepted'));
+    $('quizSubmissionOverviewRejected').textContent=fmtNumber(count('rejected'));
+    const waitingCount=fmtNumber(count('submitted')+count('under_review'));
+    $('quizReviewTabCount').textContent=' ' + waitingCount;
+    $('quizReviewerTabCount').textContent=' ' + waitingCount;
   }
   function renderQuizSubmissionList(){
     const list=$('quizReviewSubmissionList');
@@ -1100,14 +1157,40 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     $('quizReviewAccept').disabled=item.status==='accepted';
     $('quizReviewReject').disabled=item.status==='rejected';
   }
+  function renderQuizSubmissionOverview(){
+    const body=$('quizSubmissionOverviewRows');
+    if(!body)return;
+    body.replaceChildren();
+    if(!quizSubmissionRows.length){
+      const row=document.createElement('tr');
+      const cell=document.createElement('td');
+      cell.colSpan=6;cell.className='empty-row';cell.textContent='クイズ投稿はまだありません。';
+      row.appendChild(cell);body.appendChild(row);return;
+    }
+    quizSubmissionRows.forEach(function(item){
+      const row=document.createElement('tr');
+      function addCell(value,className){const td=document.createElement('td');if(className)td.className=className;td.textContent=value==null?'':String(value);row.appendChild(td);}
+      addCell(fmtDateTime(item.created_at));
+      addCell((item.display_name||'投稿者未設定')+'\n'+(item.credo_item||'クレド未設定'));
+      addCell(item.question||'問題文なし','question-title');
+      addCell(item.choices&&item.choices.length===4?'4択あり':'4択なし');
+      addCell(quizReviewStatusLabels[item.status]||'状態確認中');
+      addCell(item.choices&&item.choices.length===4?'3pt（2+1）':'2pt','points-cell');
+      body.appendChild(row);
+    });
+  }
   async function loadQuizSubmissions(){
-    if(!isQuizReviewerAccount)return;
+    if(!isAdminAccount && !isQuizReviewerAccount)return;
     setStatus('quizReviewStatus','クイズ投稿を読み込み中…','info');
+    const overviewLoadingStatus=$('quizSubmissionOverviewStatus');
+    if(overviewLoadingStatus){overviewLoadingStatus.textContent='投稿を読み込み中…';overviewLoadingStatus.className='status info';}
+    $('quizSubmissionOverviewRows').innerHTML='<tr><td colspan="6" class="empty-row">読み込み中…</td></tr>';
     $('quizReviewSubmissionList').innerHTML='<div class="empty-row">読み込み中…</div>';
     const {data,error}=await client.rpc('kredo_quiz_reviewer_list_submissions',{p_status:null});
     if(error){
       quizSubmissionRows=[];
       $('quizReviewSubmissionList').innerHTML='<div class="empty-row">投稿一覧を取得できませんでした。</div>';
+      $('quizSubmissionOverviewRows').innerHTML='<tr><td colspan="6" class="empty-row">投稿一覧を取得できませんでした。</td></tr>';
       renderQuizSubmissionCounts();
       setStatus('quizReviewStatus','取得に失敗しました：'+(error.message||'不明なエラー'),'error');
       renderQuizSubmissionDetail(null);
@@ -1116,6 +1199,9 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
     quizSubmissionRows=Array.isArray(data)?data:[];
     renderQuizSubmissionCounts();
     renderQuizSubmissionList();
+    renderQuizSubmissionOverview();
+    const overviewStatus=$('quizSubmissionOverviewStatus');
+    if(overviewStatus){overviewStatus.textContent='投稿 '+fmtNumber(quizSubmissionRows.length)+' 件';overviewStatus.className='status '+(quizSubmissionRows.length?'success':'info');}
     setStatus('quizReviewStatus',quizSubmissionRows.length
       ? '投稿 '+fmtNumber(quizSubmissionRows.length)+' 件を表示しています。'
       : 'クイズ投稿はまだありません。',quizSubmissionRows.length?'success':'info');
@@ -1236,6 +1322,9 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:#78909c;font-siz
   $('questionTabButton').addEventListener('click',function(){setAdminTab('questions');});
   $('bonusTabButton').addEventListener('click',function(){setAdminTab('bonuses');});
   $('quizReviewTabButton').addEventListener('click',function(){setAdminTab('reviews');});
+  $('quizSubmissionListTabButton').addEventListener('click',function(){if(isAdminAccount)setQuizSubmissionSubTab('list');});
+  $('quizReviewerTabButton').addEventListener('click',function(){if(isQuizReviewerAccount)setQuizSubmissionSubTab('review');});
+  $('reloadQuizSubmissionOverview').addEventListener('click',loadQuizSubmissions);
   $('reloadQuizSubmissions').addEventListener('click',loadQuizSubmissions);
   $('quizReviewUnderReview').addEventListener('click',function(){updateQuizSubmissionStatus('under_review');});
   $('quizReviewAccept').addEventListener('click',function(){updateQuizSubmissionStatus('accepted');});
