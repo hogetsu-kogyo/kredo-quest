@@ -412,6 +412,7 @@ body{display:flex;justify-content:center}
   .boss-defeat-overlay.is-active,.boss-defeat-overlay.is-active .boss-defeat-rays,.boss-defeat-overlay.is-active .boss-defeat-ring,.boss-defeat-overlay.is-active .boss-defeat-content,.boss-defeat-overlay.is-active .boss-defeat-slash{animation-duration:1.2s!important}
 }
 </style>
+<link rel="stylesheet" href="./quiz-submissions.css?v=20261223">
 </head>
 <body>
 <div class="app">
@@ -661,9 +662,77 @@ body{display:flex;justify-content:center}
         <div class="points-box"><small>利用可能ポイント</small><strong id="profileSpendablePoints">0 pt</strong></div>
       </div>
       <button class="reward-preview" onclick="__openPointExchangeSafe()" style="width:100%;text-align:left;cursor:pointer"><strong>🎁 ポイント交換</strong><span>100ptからホウゲツカフェの特典などに交換できます。タップして交換画面へ。</span></button>
-      <div class="mini-actions"><button class="mini-btn" onclick="openAccount()">👤 アカウント設定</button><button class="mini-btn" onclick="show('ranking')">🏆 ランキング</button></div>
+            <section class="quiz-submission-summary" aria-label="クイズ考案履歴">
+        <div class="quiz-submission-summary-row"><h3>クイズ考案・投稿</h3><span id="quizSubmissionSummaryCount" class="quiz-submission-summary-latest">投稿履歴を確認できます</span></div>
+        <p id="quizSubmissionSummaryLatest">あなたの経験をクイズにして共有できます。</p>
+        <div id="quizSubmissionSummaryRecent" class="quiz-submission-history"></div>
+        <div class="quiz-submission-summary-row" style="margin-top:10px"><span class="quiz-submission-summary-latest">投稿 +2pt ／ 4択完成 +1pt</span><button type="button" class="quiz-submission-cta" onclick="openQuizSubmissionScreen()">クイズを考案する</button></div>
+      </section>
+       <div class="mini-actions"><button class="mini-btn" onclick="openAccount()">👤 アカウント設定</button><button class="mini-btn" onclick="show('ranking')">🏆 ランキング</button></div>
       <div class="production-note"><strong>📖 クレドを学ぶ</strong><br>毎日のクエストで出会ったクレドを、公式ページでも確認できます。ホームの「クレドを知る」から見られます。</div>
 
+    </div>
+  </section>
+
+  <!-- QUIZ SUBMISSION -->
+  <section id="quizSubmission" class="screen quiz-submission-screen">
+    <div class="topbar">
+      <div class="brand"><span class="brand-mark">◎</span>クイズ投稿</div>
+      <div class="menu" onclick="openMyPage()" style="cursor:pointer">✕</div>
+    </div>
+    <div class="quiz-submission-wrap">
+      <div style="font-size:11px;color:var(--muted);font-weight:900;letter-spacing:.08em">QUIZ IDEA</div>
+      <h2 class="quiz-submission-title">あなたの経験をクイズにしよう！</h2>
+      <p class="quiz-submission-lead">問題文と正解・解説を入力すれば投稿できます。4択は任意です。投稿後の審査状況はマイページから確認できます。</p>
+      <div id="quizSubmissionMessage" class="quiz-submission-message" role="status" aria-live="polite"></div>
+      <section class="quiz-submission-card">
+        <form id="quizSubmissionForm" class="quiz-submission-form">
+          <div class="quiz-submission-field">
+            <label for="quizSubmissionCredo">関連するクレド *</label>
+            <select id="quizSubmissionCredo" required>
+              <option value="">クレド項目を選択してください</option>
+              <option value="顧客本位">顧客本位</option>
+              <option value="社員重視">社員重視</option>
+              <option value="独自能力">独自能力</option>
+              <option value="社会との調和">社会との調和</option>
+            </select>
+          </div>
+          <div class="quiz-submission-field">
+            <label for="quizSubmissionQuestion">問題文 *</label>
+            <textarea id="quizSubmissionQuestion" maxlength="1000" minlength="8" required placeholder="例：急な仕事の依頼が入ったとき、あなたならどう対応する？"></textarea>
+          </div>
+          <div class="quiz-submission-field">
+            <label for="quizSubmissionExplanation">正解・解説 *</label>
+            <textarea id="quizSubmissionExplanation" maxlength="2000" minlength="2" required placeholder="例：依頼者に相談し、優先順位を確認する。"></textarea>
+            <small>正しい行動と、その理由や判断のポイントを入力してください。</small>
+          </div>
+          <div class="quiz-submission-field">
+            <label>4択アイデア（任意）</label>
+            <small>4つの選択肢と正解をすべて入力すると、完成ボーナス +1pt が付きます。未入力でも投稿できます。</small>
+            <div class="quiz-submission-choice-grid">
+              <div class="quiz-submission-field"><label for="quizSubmissionChoiceA">選択肢 A</label><textarea id="quizSubmissionChoiceA" maxlength="500" placeholder="選択肢 A"></textarea></div>
+              <div class="quiz-submission-field"><label for="quizSubmissionChoiceB">選択肢 B</label><textarea id="quizSubmissionChoiceB" maxlength="500" placeholder="選択肢 B"></textarea></div>
+              <div class="quiz-submission-field"><label for="quizSubmissionChoiceC">選択肢 C</label><textarea id="quizSubmissionChoiceC" maxlength="500" placeholder="選択肢 C"></textarea></div>
+              <div class="quiz-submission-field"><label for="quizSubmissionChoiceD">選択肢 D</label><textarea id="quizSubmissionChoiceD" maxlength="500" placeholder="選択肢 D"></textarea></div>
+            </div>
+          </div>
+          <div class="quiz-submission-field">
+            <label for="quizSubmissionCorrect">4択の正解</label>
+            <select id="quizSubmissionCorrect">
+              <option value="">4択を完成させる場合に選択</option>
+              <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
+            </select>
+          </div>
+          <div class="quiz-submission-points"><div>クイズ投稿 +2 pt</div><div>4択完成 +1 pt</div></div>
+          <button class="quiz-submission-submit" type="submit" id="quizSubmissionSubmit">投稿内容を送信する</button>
+        </form>
+      </section>
+      <section class="quiz-submission-card">
+        <h3>あなたのクイズ投稿履歴</h3>
+        <p class="quiz-submission-lead" style="margin:0 0 12px">送信済み・検討中・採用・不採用の状況と、審査コメントを確認できます。</p>
+        <div id="quizSubmissionHistory" class="quiz-submission-history"><div class="quiz-submission-history-meta">履歴を読み込みます。</div></div>
+      </section>
+      <button type="button" class="faq-back" onclick="openMyPage()">← マイページへ戻る</button>
     </div>
   </section>
 
@@ -3012,5 +3081,6 @@ if(new URLSearchParams(location.search).get('bossEffectPreview')==='1'){
   setTimeout(()=>playBossDefeatEffect(),350);
 }
 </script>
+  <script src="./quiz-submissions.js?v=20261223" defer></script>
 </body>
 </html>
