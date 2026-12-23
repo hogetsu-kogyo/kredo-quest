@@ -412,7 +412,7 @@ body{display:flex;justify-content:center}
   .boss-defeat-overlay.is-active,.boss-defeat-overlay.is-active .boss-defeat-rays,.boss-defeat-overlay.is-active .boss-defeat-ring,.boss-defeat-overlay.is-active .boss-defeat-content,.boss-defeat-overlay.is-active .boss-defeat-slash{animation-duration:1.2s!important}
 }
 </style>
-<link rel="stylesheet" href="./quiz-submissions.css?v=20261224">
+<link rel="stylesheet" href="./quiz-submissions.css?v=20261224-2">
 </head>
 <body>
 <div class="app">
@@ -666,7 +666,16 @@ body{display:flex;justify-content:center}
         <div class="quiz-submission-summary-row"><h3>クイズ考案・投稿</h3><span id="quizSubmissionSummaryCount" class="quiz-submission-summary-latest">投稿履歴を確認できます</span></div>
         <p id="quizSubmissionSummaryLatest">あなたの経験をクイズにして共有できます。</p>
         <div id="quizSubmissionSummaryRecent" class="quiz-submission-history"></div>
-        <div class="quiz-submission-summary-row" style="margin-top:10px"><span class="quiz-submission-summary-latest">投稿 +2pt ／ 4択完成 +1pt</span><button type="button" class="quiz-submission-cta" onclick="openQuizSubmissionScreen()">クイズを考案する</button></div>
+        <div class="quiz-submission-summary-cta-wrap">
+          <button type="button" class="quiz-submission-cta" aria-label="クイズを考案する。投稿で2ポイント、4択完成で追加1ポイント" onclick="if(typeof window.openQuizSubmissionScreen==='function'){window.openQuizSubmissionScreen();}else{window.alert('クイズ投稿機能を読み込めませんでした。ページを再読み込みしてください。');}">
+            <span class="quiz-submission-cta-icon" aria-hidden="true">✎</span>
+            <span class="quiz-submission-cta-copy">
+              <strong>クイズを考案する</strong>
+              <small>投稿で +2 pt　／　4択完成で +1 pt</small>
+            </span>
+            <span class="quiz-submission-cta-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
       </section>
        <div class="mini-actions"><button class="mini-btn" onclick="openAccount()">👤 アカウント設定</button><button class="mini-btn" onclick="show('ranking')">🏆 ランキング</button></div>
       <div class="production-note"><strong>📖 クレドを学ぶ</strong><br>毎日のクエストで出会ったクレドを、公式ページでも確認できます。ホームの「クレドを知る」から見られます。</div>
@@ -3090,6 +3099,6 @@ if(new URLSearchParams(location.search).get('bossEffectPreview')==='1'){
   setTimeout(()=>playBossDefeatEffect(),350);
 }
 </script>
-  <script src="./quiz-submissions.js?v=20261224" defer></script>
+  <script src="./quiz-submissions.js?v=20261224-2" defer></script>
 </body>
 </html>
