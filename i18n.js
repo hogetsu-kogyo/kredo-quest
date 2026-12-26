@@ -159,8 +159,190 @@ const UI = {
   }
 };
 
+
+const DYNAMIC_UI = {
+  en: {
+    'アバター':'Avatar','アバターカスタマイズ':'Avatar Customization','マイルーム':'My Room',
+    '準備中':'Coming Soon','機能は準備中です':'This feature is coming soon.',
+    '自分だけのアバターを作れる機能は、現在準備中です。公開後に髪型・服装・アクセサリーなどをカスタマイズできるようになります。':'Avatar customization is being prepared. After release, you will be able to customize hairstyles, outfits, accessories, and more.',
+    '自分だけの部屋を作れる機能は、現在準備中です。公開後に壁紙・家具・アイテムなどを変更できるようになります。':'Your own room is in preparation. After release, you will be able to change wallpapers, furniture, items, and more.',
+    '回答を受け付けました':'Answer received','ゲスト体験では正誤判定を行いません。':'Guest practice does not include answer grading.',
+    'ログインすると正誤判定と解説を確認できます。':'Log in to see whether your answers are correct and read the explanations.',
+    'ゲスト体験ではBOSSの正誤判定を行いません。':'Guest practice does not include BOSS answer grading.',
+    'ゲスト体験が完了しました。ログインすると正誤判定・解説・ポイント獲得を利用できます。':'Guest practice is complete. Log in to receive answer grading, explanations, and points.',
+    'ゲスト体験は完了しています。ログインすると正誤判定・解説・ポイント獲得を利用できます。':'Guest practice is complete. Log in to receive answer grading, explanations, and points.',
+    '体験結果を見る':'View Practice Results','採点対象外':'Not graded','対象外':'Not eligible',
+    '交換しますか？':'Confirm exchange?','交換しました':'Exchange complete','ポイントが足りません':'Not enough points',
+    'ログインが必要です':'Login required','残高を確認中です':'Checking balance','交換できませんでした':'Unable to exchange',
+    '今月の交換上限に達しました':'Monthly exchange limit reached','交換結果を確認できません':'Unable to confirm exchange',
+    'ポイント交換はログイン済みアカウントのみ利用できます。':'Point exchange is available to signed-in accounts only.',
+    'ポイント残高の確認が終わってから、もう一度お試しください。':'Please try again after your point balance has been checked.',
+    'サーバーに接続できません。ポイントは消費されていません。':'Unable to connect to the server. No points have been spent.',
+    '交換結果を確認できませんでした':'The exchange result could not be confirmed.',
+    'と交換しました。':' has been exchanged.',
+    'を使用しました。':' spent.',
+    '現在のポイント残高を取得できませんでした。':'Could not retrieve your current point balance.',
+    '現在 ':'Current: ','です。':'. ','交換には ':'Required for exchange: ','必要です。':' points required. ',
+    'ポイントは消費されていません。':'No points have been spent.',
+    'ポイント交換は毎月2回までです。':'You can exchange rewards up to twice per month.',
+    '今月の交換回数が上限に達したため、来月またご利用ください。':'You have reached this month’s exchange limit. Please try again next month.',
+    '交換処理の結果を確認できませんでした。二重交換を防ぐため、ポイント残高と交換履歴を確認してください。交換記録がない場合に再度お試しください。':'The exchange result could not be confirmed. To prevent a duplicate exchange, check your point balance and exchange history. Try again only if no exchange record appears.',
+    'アカウントへのログインが必要です':'Account login required',
+    '景品交換を管理側で正しく記録するため、登録済みアカウントでログインしてから交換してください。':'Please sign in with a registered account so the reward exchange can be recorded correctly.',
+    'ログイン画面へ':'Go to Login','あとで':'Later','はい、交換する':'Yes, exchange',
+    'ログインの有効期限が切れました':'Your login session has expired',
+    'もう一度ログインしてから交換してください。':'Please log in again before exchanging.',
+    'この景品は現在交換できません。画面を再読み込みしてください。':'This reward is currently unavailable. Please reload the page.',
+    '今月の景品交換は2回までです。':'You can exchange rewards up to twice per month.',
+    '全額返金された交換は回数に含まれません。':'Fully refunded exchanges do not count toward the limit.',
+    '交換処理でエラーが発生しました':'An error occurred during the exchange',
+    '交換を確認できませんでした':'Could not confirm the exchange',
+    'サーバーから交換記録を確認できませんでした。ポイント残高を確認してください。':'The server could not confirm the exchange record. Please check your point balance.',
+    '通信状況により交換結果を確認できませんでした。二重交換を防ぐため、画面を再読み込みし、ポイント残高と交換履歴を確認してください。':'The exchange result could not be confirmed due to a connection issue. To prevent a duplicate, reload the page and check your point balance and exchange history.',
+    '景品情報を確認できませんでした。画面を再読み込みしてください。':'The reward information could not be verified. Please reload the page.',
+    '景品情報が一致しません。画面を再読み込みしてください。':'The reward information does not match. Please reload the page.',
+    '景品交換を':'reward exchange',
+    'ポイントを貯めてから、もう一度お試しください。':'Please earn more points and try again.',
+    '交換後の残高：':'Balance after exchange: ',
+    'はい、交換する':'Yes, exchange',
+    'いいえ':'No','閉じる':'Close','はい':'Yes',
+    '送信済み':'Submitted','検討中':'Under review','採用':'Accepted','不採用':'Not accepted',
+    '日時未設定':'Date unavailable','状態確認中':'Checking status','まだクイズ投稿はありません。':'There are no quiz submissions yet.',
+    '4択あり（+':'Four choices (+','4択なし（+':'No choices (+','投稿 ':'Submissions ',' 件':' items',
+    '問題文なし':'No question text','審査コメント：':'Review comment: ','最新の投稿：':'Latest submission: ',
+    '確認中':'In review','投稿後の審査状況をここで確認できます。':'You can check the review status here after submitting.',
+    'あなたの経験をクイズにして共有できます。':'Turn your experience into a quiz and share it.',
+    '投稿履歴を読み込めませんでした：':'Could not load submission history: ',
+    'クイズ投稿にはログインが必要です。':'Please log in to submit a quiz.',
+    '投稿するにはログインしてください。':'Please log in before submitting.',
+    '4択を入力する場合は、A〜Dのすべてを入力してください。4択なしで投稿することもできます。':'If you provide multiple choices, please fill in all four options A–D. You may also submit without choices.',
+    '4択を完成させる場合は、正解も選択してください。':'Please select the correct answer when completing all four choices.',
+    '正解の指定は、4択をすべて入力した場合に行ってください。':'You can select a correct answer only after filling in all four choices.',
+    '投稿を送信しています…':'Submitting your quiz…',
+    'この投稿はすでに受け付けられています。ポイントの二重付与はありません。':'This submission has already been received. Points will not be awarded twice.',
+    'クイズを投稿しました！ +':'Quiz submitted! +',' pt を付与しました。':' pt awarded.',
+    '（4択完成 +1pt を含みます）':' (includes +1 pt for completing all four choices)',
+    'マイページから審査状況を確認できます。':'You can check its review status on My Page.',
+    '投稿は受け付け済みですが、履歴の再読み込みに失敗しました。マイページから再読み込みしてください。':'Your submission was received, but its history could not be refreshed. Please reload it from My Page.',
+    '投稿できませんでした：':'Could not submit: ','入力内容は残しています。再送信できます。':'Your entries have been kept. You can submit again.',
+    '投稿履歴を読み込めませんでした。':'Could not load submission history.',
+    'クイズを投稿しました':'Quiz submitted','あなたのクイズ投稿履歴':'Your Quiz Submission History',
+    '投稿履歴を確認できます':'View your submission history','クイズ考案・投稿':'Quiz Ideas & Submissions',
+    '抱月クレドクエスト':'Hogetsu Credo Quest',
+    'ホウゲツカフェで好きな1品と交換できます。':'Exchange this for one item of your choice at Hogetsu Cafe.',
+    'ホウゲツカフェ 2人分':'Hogetsu Cafe for Two','2人で、それぞれ1品ずつ頼める券です。':'A voucher for two people to each choose one item.',
+    '抽せん確率アップ権':'Lottery Chance Boost','抽せん時の当選確率アップに使える権利です。':'A benefit that increases your chance of winning in the lottery.',
+    '交換する':'Exchange','1個交換':'Exchange 1','2個交換':'Exchange 2',
+    '4択なし（+2pt）':'No choices (+2pt)','クレド未設定':'No Credo selected','通信エラー':'Connection error',
+    'ホウゲツカフェから好きな1品券':'Hogetsu Cafe – One item of your choice',
+    '抽せん確率アップ権 1個':'Lottery chance boost ×1','抽せん確率アップ権 2個':'Lottery chance boost ×2',
+    '特典交換':'Reward exchange','原因確認用のエラー情報：':'Diagnostic error details:',
+    'TITLE COLLECTION':'TITLE COLLECTION','CHRISTMAS LIMITED':'CHRISTMAS LIMITED',
+    'クレドサンタ':'Credo Santa','称号コレクション':'Title Collection',
+    'クレドクエストで獲得した特別な称号を集めよう。':'Collect special titles earned in Credo Quest.',
+    '称号は、参加や行動の積み重ねを記録するコレクションです。':'Titles record the accumulation of participation and actions.',
+    '何度も参加してクレドに親しんだ人が、今度は行動で周りに届ける。':'For those who have grown familiar with the Credo through repeated participation and now share it through their actions.',
+    '2026年12月24日時点で、クエスト参加4回以上の方へのクリスマス限定称号です。':'A Christmas-limited title for those who participated in the quest at least four times by December 24, 2026.',
+    '獲得済み':'Earned','未獲得':'Not yet earned','ログインして確認':'Log in to check',
+    ' 獲得':' Earned',' バッジ':' Badge','12/24時点・参加4回以上':'As of Dec 24 · 4 or more quest participations',
+    ' ログインすると、自分の獲得状況を確認できます。':' Log in to see which titles you have earned.',
+    '称号を読み込めませんでした。通信状態を確認して、もう一度お試しください。':'Could not load titles. Check your connection and try again.',
+    '称号を読み込んでいます…':'Loading titles…','再読み込み':'Reload'
+  },
+  vi: {
+    'アバター':'Hình đại diện','アバターカスタマイズ':'Tùy chỉnh hình đại diện','マイルーム':'Phòng của tôi',
+    '準備中':'Sắp ra mắt','機能は準備中です':'Tính năng đang được chuẩn bị.',
+    '自分だけのアバターを作れる機能は、現在準備中です。公開後に髪型・服装・アクセサリーなどをカスタマイズできるようになります。':'Tính năng tùy chỉnh hình đại diện đang được chuẩn bị. Sau khi ra mắt, bạn có thể tùy chỉnh kiểu tóc, trang phục, phụ kiện và hơn thế nữa.',
+    '自分だけの部屋を作れる機能は、現在準備中です。公開後に壁紙・家具・アイテムなどを変更できるようになります。':'Phòng riêng của bạn đang được chuẩn bị. Sau khi ra mắt, bạn có thể thay đổi hình nền, nội thất, vật phẩm và hơn thế nữa.',
+    '回答を受け付けました':'Đã nhận câu trả lời','ゲスト体験では正誤判定を行いません。':'Chế độ khách không chấm đúng sai.',
+    'ログインすると正誤判定と解説を確認できます。':'Đăng nhập để xem kết quả đúng sai và phần giải thích.',
+    'ゲスト体験ではBOSSの正誤判定を行いません。':'Chế độ khách không chấm đúng sai cho BOSS.',
+    'ゲスト体験が完了しました。ログインすると正誤判定・解説・ポイント獲得を利用できます。':'Bạn đã hoàn thành trải nghiệm dành cho khách. Đăng nhập để được chấm đúng sai, xem giải thích và nhận điểm.',
+    'ゲスト体験は完了しています。ログインすると正誤判定・解説・ポイント獲得を利用できます。':'Bạn đã hoàn thành trải nghiệm dành cho khách. Đăng nhập để được chấm đúng sai, xem giải thích và nhận điểm.',
+    '体験結果を見る':'Xem kết quả trải nghiệm','採点対象外':'Không chấm điểm','対象外':'Không áp dụng',
+    '交換しますか？':'Xác nhận đổi thưởng?','交換しました':'Đổi thưởng hoàn tất','ポイントが足りません':'Không đủ điểm',
+    'ログインが必要です':'Cần đăng nhập','残高を確認中です':'Đang kiểm tra số dư','交換できませんでした':'Không thể đổi thưởng',
+    '今月の交換上限に達しました':'Đã đạt giới hạn đổi thưởng tháng này','交換結果を確認できません':'Không thể xác nhận kết quả đổi thưởng',
+    'ポイント交換はログイン済みアカウントのみ利用できます。':'Chỉ tài khoản đã đăng nhập mới có thể đổi điểm.',
+    'ポイント残高の確認が終わってから、もう一度お試しください。':'Vui lòng thử lại sau khi kiểm tra số dư điểm.',
+    'サーバーに接続できません。ポイントは消費されていません。':'Không thể kết nối máy chủ. Điểm chưa bị trừ.',
+    '交換結果を確認できませんでした':'Không thể xác nhận kết quả đổi thưởng.',
+    'と交換しました。':' đã được đổi.',
+    'を使用しました。':' đã sử dụng.',
+    '現在のポイント残高を取得できませんでした。':'Không thể lấy số dư điểm hiện tại.',
+    '現在 ':'Hiện tại: ','です。':'. ','交換には ':'Cần để đổi: ','必要です。':' điểm. ',
+    'ポイントは消費されていません。':'Điểm chưa bị trừ.',
+    'ポイント交換は毎月2回までです。':'Bạn có thể đổi thưởng tối đa 2 lần mỗi tháng.',
+    '今月の交換回数が上限に達したため、来月またご利用ください。':'Bạn đã đạt giới hạn đổi thưởng trong tháng này. Vui lòng thử lại vào tháng sau.',
+    '交換処理の結果を確認できませんでした。二重交換を防ぐため、ポイント残高と交換履歴を確認してください。交換記録がない場合に再度お試しください。':'Không thể xác nhận kết quả đổi thưởng. Để tránh đổi trùng, hãy kiểm tra số dư và lịch sử đổi thưởng. Chỉ thử lại nếu không có giao dịch được ghi nhận.',
+    'アカウントへのログインが必要です':'Cần đăng nhập tài khoản',
+    '景品交換を管理側で正しく記録するため、登録済みアカウントでログインしてから交換してください。':'Vui lòng đăng nhập bằng tài khoản đã đăng ký để hệ thống ghi nhận đổi thưởng chính xác.',
+    'ログイン画面へ':'Đến trang đăng nhập','あとで':'Để sau','はい、交換する':'Có, đổi thưởng',
+    'ログインの有効期限が切れました':'Phiên đăng nhập đã hết hạn',
+    'もう一度ログインしてから交換してください。':'Vui lòng đăng nhập lại trước khi đổi thưởng.',
+    'この景品は現在交換できません。画面を再読み込みしてください。':'Phần thưởng này hiện không khả dụng. Vui lòng tải lại trang.',
+    '今月の景品交換は2回までです。':'Bạn có thể đổi thưởng tối đa 2 lần mỗi tháng.',
+    '全額返金された交換は回数に含まれません。':'Giao dịch được hoàn tiền toàn bộ không tính vào giới hạn.',
+    '交換処理でエラーが発生しました':'Đã xảy ra lỗi khi đổi thưởng',
+    '交換を確認できませんでした':'Không thể xác nhận việc đổi thưởng',
+    'サーバーから交換記録を確認できませんでした。ポイント残高を確認してください。':'Máy chủ không thể xác nhận giao dịch. Vui lòng kiểm tra số dư điểm.',
+    '通信状況により交換結果を確認できませんでした。二重交換を防ぐため、画面を再読み込みし、ポイント残高と交換履歴を確認してください。':'Không thể xác nhận kết quả do sự cố kết nối. Để tránh đổi trùng, hãy tải lại trang và kiểm tra số dư cùng lịch sử đổi thưởng.',
+    '景品情報を確認できませんでした。画面を再読み込みしてください。':'Không thể xác minh thông tin phần thưởng. Vui lòng tải lại trang.',
+    '景品情報が一致しません。画面を再読み込みしてください。':'Thông tin phần thưởng không khớp. Vui lòng tải lại trang.',
+    'ポイントを貯めてから、もう一度お試しください。':'Vui lòng tích lũy thêm điểm rồi thử lại.',
+    '交換後の残高：':'Số dư sau khi đổi: ',
+    'いいえ':'Không','閉じる':'Đóng','はい':'Có',
+    '送信済み':'Đã gửi','検討中':'Đang xem xét','採用':'Được chấp nhận','不採用':'Không được chấp nhận',
+    '日時未設定':'Chưa có ngày giờ','状態確認中':'Đang kiểm tra trạng thái','まだクイズ投稿はありません。':'Chưa có câu đố nào được gửi.',
+    '4択あり（+':'Có 4 lựa chọn (+','4択なし（+':'Không có lựa chọn (+','投稿 ':'Bài gửi ',' 件':' mục',
+    '問題文なし':'Không có nội dung câu hỏi','審査コメント：':'Nhận xét đánh giá: ','最新の投稿：':'Bài gửi gần nhất: ',
+    '確認中':'Đang xem xét','投稿後の審査状況をここで確認できます。':'Bạn có thể kiểm tra trạng thái đánh giá sau khi gửi.',
+    'あなたの経験をクイズにして共有できます。':'Biến kinh nghiệm của bạn thành câu đố và chia sẻ.',
+    '投稿履歴を読み込めませんでした：':'Không thể tải lịch sử gửi: ',
+    'クイズ投稿にはログインが必要です。':'Vui lòng đăng nhập để gửi câu đố.',
+    '投稿するにはログインしてください。':'Vui lòng đăng nhập trước khi gửi.',
+    '4択を入力する場合は、A〜Dのすべてを入力してください。4択なしで投稿することもできます。':'Nếu nhập câu hỏi trắc nghiệm, vui lòng điền đủ cả bốn lựa chọn A–D. Bạn cũng có thể gửi mà không cần lựa chọn.',
+    '4択を完成させる場合は、正解も選択してください。':'Vui lòng chọn đáp án đúng khi hoàn thành đủ bốn lựa chọn.',
+    '正解の指定は、4択をすべて入力した場合に行ってください。':'Chỉ chọn đáp án đúng sau khi đã điền đủ bốn lựa chọn.',
+    '投稿を送信しています…':'Đang gửi câu đố…',
+    'この投稿はすでに受け付けられています。ポイントの二重付与はありません。':'Bài gửi này đã được tiếp nhận. Điểm sẽ không được cộng hai lần.',
+    'クイズを投稿しました！ +':'Đã gửi câu đố! +',' pt を付与しました。':' pt đã được cộng.',
+    '（4択完成 +1pt を含みます）':' (bao gồm +1 pt khi hoàn thành bốn lựa chọn)',
+    'マイページから審査状況を確認できます。':'Bạn có thể xem trạng thái đánh giá trong Trang cá nhân.',
+    '投稿は受け付け済みですが、履歴の再読み込みに失敗しました。マイページから再読み込みしてください。':'Bài gửi đã được tiếp nhận nhưng không thể tải lại lịch sử. Vui lòng tải lại từ Trang cá nhân.',
+    '投稿できませんでした：':'Không thể gửi: ','入力内容は残しています。再送信できます。':'Nội dung đã được giữ lại. Bạn có thể gửi lại.',
+    '投稿履歴を読み込めませんでした。':'Không thể tải lịch sử gửi.',
+    'クイズを投稿しました':'Đã gửi câu đố','あなたのクイズ投稿履歴':'Lịch sử gửi câu đố của bạn',
+    '投稿履歴を確認できます':'Xem lịch sử gửi','クイズ考案・投稿':'Ý tưởng & gửi câu đố',
+    '抱月クレドクエスト':'Credo Quest Hogetsu',
+    'ホウゲツカフェで好きな1品と交換できます。':'Đổi phiếu này lấy một món tùy chọn tại Hogetsu Cafe.',
+    'ホウゲツカフェ 2人分':'Hogetsu Cafe dành cho hai người','2人で、それぞれ1品ずつ頼める券です。':'Phiếu dành cho hai người, mỗi người chọn một món.',
+    '抽せん確率アップ権':'Tăng cơ hội trúng thưởng','抽せん時の当選確率アップに使える権利です。':'Quyền lợi giúp tăng cơ hội trúng thưởng khi bốc thăm.',
+    '交換する':'Đổi thưởng','1個交換':'Đổi 1','2個交換':'Đổi 2',
+    '4択なし（+2pt）':'Không có lựa chọn (+2pt)','クレド未設定':'Chưa chọn Credo','通信エラー':'Lỗi kết nối',
+    'ホウゲツカフェから好きな1品券':'Phiếu chọn 1 món tùy thích tại Hogetsu Cafe',
+    '抽せん確率アップ権 1個':'Tăng cơ hội trúng thưởng ×1','抽せん確率アップ権 2個':'Tăng cơ hội trúng thưởng ×2',
+    '特典交換':'Đổi phần thưởng','原因確認用のエラー情報：':'Thông tin lỗi để kiểm tra:',
+    'TITLE COLLECTION':'BỘ SƯU TẬP DANH HIỆU','CHRISTMAS LIMITED':'GIỚI HẠN GIÁNG SINH',
+    'クレドサンタ':'Ông già Noel Credo','称号コレクション':'Bộ sưu tập danh hiệu',
+    'クレドクエストで獲得した特別な称号を集めよう。':'Hãy sưu tập những danh hiệu đặc biệt nhận được trong Credo Quest.',
+    '称号は、参加や行動の積み重ねを記録するコレクションです。':'Danh hiệu ghi lại quá trình tham gia và những hành động tích lũy của bạn.',
+    '何度も参加してクレドに親しんだ人が、今度は行動で周りに届ける。':'Dành cho những người đã gắn bó với Credo qua nhiều lần tham gia và lan tỏa bằng hành động.',
+    '2026年12月24日時点で、クエスト参加4回以上の方へのクリスマス限定称号です。':'Danh hiệu Giáng sinh dành cho người tham gia nhiệm vụ ít nhất 4 lần tính đến ngày 24/12/2026.',
+    '獲得済み':'Đã nhận','未獲得':'Chưa nhận','ログインして確認':'Đăng nhập để xem',
+    ' 獲得':' Đã nhận',' バッジ':' Huy hiệu','12/24時点・参加4回以上':'Tính đến 24/12 · tham gia từ 4 lần trở lên',
+    ' ログインすると、自分の獲得状況を確認できます。':' Đăng nhập để xem các danh hiệu bạn đã nhận.',
+    '称号を読み込めませんでした。通信状態を確認して、もう一度お試しください。':'Không thể tải danh hiệu. Vui lòng kiểm tra kết nối và thử lại.',
+    '称号を読み込んでいます…':'Đang tải danh hiệu…','再読み込み':'Tải lại'
+  }
+};
+
+const sourceDocumentTitle=document.title;
 function lang(){return localStorage.getItem('kredoLanguage')||'ja'}
-function trText(v,l){const m=UI[l]||{};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:v}
+function trText(v,l){const m=UI[l]||{};const d=DYNAMIC_UI[l]||{};if(Object.prototype.hasOwnProperty.call(m,v))return m[v];if(Object.prototype.hasOwnProperty.call(d,v))return d[v];return v}
+function trDynamic(value,l){let result=String(value==null?'':value);const map={...(UI[l]||{}),...(DYNAMIC_UI[l]||{})};Object.keys(map).sort((a,b)=>b.length-a.length).forEach(key=>{if(key)result=result.split(key).join(map[key])});return result}
+window.kredoTranslateText=function(value){return trText(String(value==null?'':value),lang())};
+window.kredoTranslateDynamic=function(value){return lang()==='ja'?String(value==null?'':value):trDynamic(value,lang())};
 function tq(q,index,l){
   if(l==='ja')return q;
   const t=CREDO_TRANSLATIONS[l]?.q?.[questions.indexOf(q)];
@@ -184,6 +366,7 @@ function replaceTextNodes(root,l){
 function applyStaticUI(){
   const l=lang();
   replaceTextNodes(document.body,l);
+  document.title=trDynamic(sourceDocumentTitle,l);
   const current=document.getElementById('languageMenuCurrent');
   if(current)current.textContent=l==='en'?'English':l==='vi'?'Tiếng Việt':'日本語';
 }
@@ -192,7 +375,9 @@ function applyQuizTranslation(){
   const q=typeof questQuestions!=='undefined' ? questQuestions[current] : null;
   if(!q)return;
   const t=l==='ja'?null:CREDO_TRANSLATIONS[l]?.q?.[questions.indexOf(q)];
-  if(l!=='ja'&&!t)return;
+  const savedAnswer=typeof questSession!=='undefined'&&questSession?.answers?questSession.answers[String(current)]:null;
+  const guestUngraded=!!(savedAnswer?.ungraded&&typeof isAuthenticatedPlayer==='function'&&!isAuthenticatedPlayer());
+  if(l!=='ja'&&!t&&!guestUngraded)return;
 
   const level=l==='ja'?q.level:(CREDO_TRANSLATIONS[l].levels[q.level]||q.level);
   const chapter=l==='ja'?q.chapter:(CREDO_TRANSLATIONS[l].chapters[q.chapter]||q.chapter);
@@ -219,13 +404,19 @@ function applyQuizTranslation(){
   const feedback=document.getElementById('feedback');
   const isShown=!!(feedback&&feedback.classList.contains('show'));
   if(isShown&&ft&&fb&&credo){
-    const good=feedback.classList.contains('good');
-    const combo=ft.textContent.includes('COMBO');
-    ft.textContent=good
-      ? (combo ? (l==='en'?'🔥 COMBO! Correct!':l==='vi'?'🔥 COMBO! Chính xác!':'🔥 COMBO! 正解！') : (l==='en'?'✅ Correct!':l==='vi'?'✅ Chính xác!':'✅ 正解！'))
-      : (l==='en'?'🤔 Key point':l==='vi'?'🤔 Điểm quan trọng':'🤔 ここがポイント');
-    fb.textContent=l==='ja'?q.explain:t.e;
-    credo.textContent=l==='ja'?q.credo:(CREDO_TRANSLATIONS[l].credo[q.credo]||q.credo);
+    if(guestUngraded){
+      ft.textContent=trText('回答を受け付けました',l);
+      fb.textContent=trText('ゲスト体験では正誤判定を行いません。',l)+' '+trText('ログインすると正誤判定と解説を確認できます。',l);
+      credo.textContent='';
+    }else{
+      const good=feedback.classList.contains('good');
+      const combo=ft.textContent.includes('COMBO');
+      ft.textContent=good
+        ? (combo ? (l==='en'?'🔥 COMBO! Correct!':l==='vi'?'🔥 COMBO! Chính xác!':'🔥 COMBO! 正解！') : (l==='en'?'✅ Correct!':l==='vi'?'✅ Chính xác!':'✅ 正解！'))
+        : (l==='en'?'🤔 Key point':l==='vi'?'🤔 Điểm quan trọng':'🤔 ここがポイント');
+      fb.textContent=l==='ja'?q.explain:t.e;
+      credo.textContent=l==='ja'?q.credo:(CREDO_TRANSLATIONS[l].credo[q.credo]||q.credo);
+    }
   }
 
   const nb=document.getElementById('nextBtn');
@@ -264,11 +455,14 @@ function applyBossTranslation(){
   const result=document.getElementById('bossResult');
   if(result&&result.style.display!=='none'){
     const cleared=typeof bossDone!=='undefined'&&bossDone;
-    result.innerHTML=l==='ja'
-      ?(cleared?'<strong>⚔ PERFECT!</strong><br>状況・影響・関係者を整理して次の判断につなげる。複数のクレドを組み合わせた判断です。':'<strong>もう一度考えてみよう。</strong><br>「自分だけで抱えず、次の判断につなぐ」視点がポイントです。')
-      :(l==='en'
-        ?(cleared?'<strong>⚔ PERFECT!</strong><br>Assess the situation, impact, and people involved, then connect them to the next decision. This combines several Credo ideas.':'<strong>Think about it once more.</strong><br>The key is to avoid carrying the issue alone and connect it to the next decision.')
-        :(cleared?'<strong>⚔ HOÀN HẢO!</strong><br>Xác định tình huống, ảnh hưởng và người liên quan để kết nối với quyết định tiếp theo. Đây là cách kết hợp nhiều Credo.':'<strong>Hãy suy nghĩ thêm một lần nữa.</strong><br>Điểm chính là không ôm vấn đề một mình mà kết nối với quyết định tiếp theo.'));
+    const guestPractice=typeof isAuthenticatedPlayer==='function'&&!isAuthenticatedPlayer()&&typeof questSession!=='undefined'&&questSession?.guest_practice_complete;
+    result.innerHTML=guestPractice
+      ?trText('ゲスト体験ではBOSSの正誤判定を行いません。',l)+' '+trText('ログインすると正誤判定と解説を確認できます。',l)
+      :(l==='ja'
+        ?(cleared?'<strong>⚔ PERFECT!</strong><br>状況・影響・関係者を整理して次の判断につなげる。複数のクレドを組み合わせた判断です。':'<strong>もう一度考えてみよう。</strong><br>「自分だけで抱えず、次の判断につなぐ」視点がポイントです。')
+        :(l==='en'
+          ?(cleared?'<strong>⚔ PERFECT!</strong><br>Assess the situation, impact, and people involved, then connect them to the next decision. This combines several Credo ideas.':'<strong>Think about it once more.</strong><br>The key is to avoid carrying the issue alone and connect it to the next decision.')
+          :(cleared?'<strong>⚔ HOÀN HẢO!</strong><br>Xác định tình huống, ảnh hưởng và người liên quan để kết nối với quyết định tiếp theo. Đây là cách kết hợp nhiều Credo.':'<strong>Hãy suy nghĩ thêm một lần nữa.</strong><br>Điểm chính là không ôm vấn đề một mình mà kết nối với quyết định tiếp theo.')));
   }
 }
 function saveLanguageMeta(){document.documentElement.lang=lang()==='ja'?'ja':lang()==='en'?'en':'vi'}

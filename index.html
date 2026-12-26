@@ -447,9 +447,9 @@ body{display:flex;justify-content:center}
       <button class="start-btn" id="homePrimaryCta" onclick="handleHomePrimaryAction()" disabled><span>▶</span><span class="home-primary-label">ログイン状態を確認中…</span><span class="arrow">›</span></button>
       <button type="button" class="home-secondary-cta" id="homeSecondaryCta" onclick="startGuestQuest()" hidden>まずはゲストで体験する</button>
       <div class="home-room-entry" style="display:grid;grid-template-columns:1fr;gap:8px;margin:10px 16px 0">
-        <button class="avatar-entry" style="width:100%;margin:0" onclick="location.href='myroom.html?v=42'">
+        <button class="avatar-entry" style="width:100%;margin:0" onclick="location.href='myroom.html?v=20261226-1'">
           <div class="avatar-entry-preview" id="homeRoomPreview">⌂</div>
-          <div class="avatar-entry-copy"><div class="avatar-entry-title">マイルーム</div><div class="avatar-entry-sub">自分だけの拠点</div></div>
+          <div class="avatar-entry-copy"><div class="avatar-entry-title">マイルーム</div><div class="avatar-entry-sub">準備中</div></div>
           <div class="avatar-entry-arrow">›</div>
         </button>
       </div>
@@ -518,7 +518,7 @@ body{display:flex;justify-content:center}
     <div class="boss-hp"><span>BOSS HP</span><span id="bossHpText">100%</span></div>
       <div class="boss-meter"><div id="bossMeter"></div></div>
     </div>
-    <div class="boss-body"><div class="boss-q"><span class="level" style="background:#1A89C8">超上級</span><h3>納期直前、前工程から届いたデータに不備が見つかった。修正すると納期に影響する可能性もある。あなたなら、まずどう動く？</h3><button class="boss-option" onclick="bossAnswer(this,false)">A. 自分の判断で修正して、そのまま進める</button><button class="boss-option" onclick="bossAnswer(this,true)">B. 影響範囲を整理し、関係者と確認して次の判断につなげる</button><button class="boss-option" onclick="bossAnswer(this,false)">C. 問題が大きくなるまで保留する</button><button class="boss-option" onclick="bossAnswer(this,false)">D. すべて前工程に戻して任せる</button><div class="boss-result" id="bossResult"></div><button id="bossClear" class="boss-clear" onclick="showResult()">討伐結果を見る</button></div></div>
+    <div class="boss-body"><div class="boss-q"><span class="level" style="background:#1A89C8">超上級</span><h3>納期直前、前工程から届いたデータに不備が見つかった。修正すると納期に影響する可能性もある。あなたなら、まずどう動く？</h3><button class="boss-option" onclick="bossAnswer(this)">A. 自分の判断で修正して、そのまま進める</button><button class="boss-option" onclick="bossAnswer(this)">B. 影響範囲を整理し、関係者と確認して次の判断につなげる</button><button class="boss-option" onclick="bossAnswer(this)">C. 問題が大きくなるまで保留する</button><button class="boss-option" onclick="bossAnswer(this)">D. すべて前工程に戻して任せる</button><div class="boss-result" id="bossResult"></div><button id="bossClear" class="boss-clear" onclick="showResult()">討伐結果を見る</button></div></div>
   </section>
 
 
@@ -655,7 +655,7 @@ body{display:flex;justify-content:center}
       </div>
       <div id="profileIconStatus" class="profile-icon-status" aria-live="polite"></div>
       <div class="player-feature-grid" style="grid-template-columns:1fr">
-        <button class="feature-card" onclick="location.href='myroom.html?v=42'"><strong>⌂ マイルーム</strong><small>部屋テーマや家具を少しずつ自分好みに</small></button>
+        <button class="feature-card" onclick="location.href='myroom.html?v=20261226-1'"><strong>⌂ マイルーム</strong><small>機能は準備中です</small></button>
       </div>
       <div class="avatar-points">
         <div class="points-box"><small>累計獲得ポイント</small><strong id="profileLifetimePoints">0 pt</strong></div>
@@ -821,8 +821,9 @@ body{display:flex;justify-content:center}
       const msgEl=document.getElementById('exchangeModalMessage');
       const ok=document.getElementById('exchangeModalOk');
       const cancel=document.getElementById('exchangeModalCancel');
-      if(titleEl)titleEl.textContent=title;
-      if(msgEl)msgEl.innerHTML=message;
+      const translate=value=>typeof window.kredoTranslateDynamic==='function'?window.kredoTranslateDynamic(value):String(value==null?'':value);
+      if(titleEl)titleEl.textContent=translate(title);
+      if(msgEl)msgEl.innerHTML=translate(message);
       if(ok){
         ok.style.display=mode==='confirm'?'inline-flex':'none';
         ok.onclick=function(){
@@ -831,7 +832,7 @@ body{display:flex;justify-content:center}
         };
       }
       if(cancel){
-        cancel.textContent=mode==='confirm'?'いいえ':'閉じる';
+        cancel.textContent=translate(mode==='confirm'?'いいえ':'閉じる');
         cancel.onclick=function(){m.hidden=true;m.setAttribute('aria-hidden','true');m.style.display='none'};
       }
       document.body.appendChild(m);
@@ -1064,7 +1065,7 @@ body{display:flex;justify-content:center}
     <div class="import-sheet" onclick="event.stopPropagation()">
       <div class="import-head"><strong>📥 クイズ取り込み</strong><button class="import-close" onclick="closeImport()">閉じる</button></div>
       <div class="import-field"><label>1. JSON / CSVファイル</label><input id="quizFile" class="import-file" type="file" accept=".json,.csv,text/csv,application/json"></div>
-      <div class="import-field"><label>2. 直接貼り付けてもOK</label><textarea id="quizImportText" class="import-text" placeholder='JSON例：[{"level":"初級","chapter":"クレド①","question":"…","scene":"…","art":"💬","choices":["A","B","C","D"],"answer":1,"explain":"…","credo":"…"}]'></textarea></div>
+      <div class="import-field"><label>2. 直接貼り付けてもOK</label><textarea id="quizImportText" class="import-text" placeholder='JSON例：[{"level":"初級","chapter":"クレド①","question":"…","scene":"…","art":"💬","choices":["A","B","C","D"],"explain":"…","credo":"…"}]'></textarea></div>
       <div class="import-field"><label>取り込み方法</label><select id="importMode" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff"><option value="append">既存クイズに追加</option><option value="replace">クイズを入れ替える</option></select></div><div class="import-buttons"><button class="import-primary" onclick="importQuizData()">クイズを取り込む</button><button class="import-secondary" onclick="loadImportExample()">サンプルを表示</button></div>
       <div id="importStatus" class="import-status"></div>
     </div>
@@ -1251,7 +1252,6 @@ let questions=[
       "独自能力",
       "業績重視"
     ],
-    "answer": 3,
     "explain": "4つの経営品質は「顧客本位」「社員重視」「独自能力」「社会との調和」です。「業績重視」は4つには含まれません。",
     "credo": "4つの経営品質"
   },
@@ -1267,7 +1267,6 @@ let questions=[
       "お客様から依頼されたことを、正確かつ早く提供すること",
       "お客様からの要望にはできる限り応え、断らないこと"
     ],
-    "answer": 0,
     "explain": "顧客本位は、言われたものをそのまま提供するだけではなく、お客様が本当は何を求めているのかを探り、本質的な価値を提供する考え方です。",
     "credo": "4つの経営品質｜顧客本位"
   },
@@ -1283,7 +1282,6 @@ let questions=[
       "次の人が困らないように、必要な情報や注意点を確認して渡す",
       "次の人から質問が来たら、そのとき対応する"
     ],
-    "answer": 2,
     "explain": "後工程に控える社内の仲間も間接的なお客様と考え、次の人が仕事をしやすい状態で渡すことが大切です。何でも自分で抱えることとは違います。",
     "credo": "顧客本位＋行動指針Ⅱ｜手を差し伸べ、つなぐ"
   },
@@ -1299,7 +1297,6 @@ let questions=[
       "自分のやり方のほうが良いと思うので、勝手に変える",
       "違和感はあるが、面倒なので何もしない"
     ],
-    "answer": 1,
     "explain": "前例を否定するのではなく、前例に感謝しつつ疑い、より良い方法を考える姿勢がポイントです。",
     "credo": "行動指針Ⅲ｜勇気をもって、かえる"
   },
@@ -1315,7 +1312,6 @@ let questions=[
       "社員が希望することは、会社の方針より優先して実現する",
       "社員同士が仲良くできることを何よりも大切にする"
     ],
-    "answer": 1,
     "explain": "社員重視は、社員のやる気や能力を引き出す仕組みと機会をつくり、成長や学びに投資する考え方です。",
     "credo": "4つの経営品質｜社員重視"
   },
@@ -1331,7 +1327,6 @@ let questions=[
       "挑戦するなら、まず一人で成功できることを証明してもらう",
       "挑戦したい気持ちを尊重しつつ、学びや支援を用意して新しい挑戦につなげる"
     ],
-    "answer": 3,
     "explain": "社員重視は成長のための機会や支援をつくること、独自能力は柔軟性・挑戦心・オリジナリティを大切にすることです。挑戦を支えられる環境づくりが重要です。",
     "credo": "社員重視＋独自能力"
   },
@@ -1347,7 +1342,6 @@ let questions=[
       "前例を尊重しつつ、本当により良い方法がないか考えてみる",
       "新しい方法を試すこと自体が大切なので、すぐ変更する"
     ],
-    "answer": 2,
     "explain": "前例を無条件に守るのでも、理由なく変えるのでもなく、意味を理解したうえでより良い方法を考えるのがポイントです。",
     "credo": "独自能力＋行動指針Ⅲ｜勇気をもって、かえる"
   },
@@ -1363,7 +1357,6 @@ let questions=[
       "他社の成功事例をできるだけ同じように取り入れる",
       "お客様からの要望をすべて受け入れ、対応範囲を広げる"
     ],
-    "answer": 0,
     "explain": "独自能力では、オンリーワンでありナンバーワンとなる企業体を目指し、柔軟性・挑戦心・オリジナリティを大切にします。",
     "credo": "4つの経営品質｜独自能力"
   },
@@ -1379,7 +1372,6 @@ let questions=[
       "今のやり方に違和感があれば、より良い方法を考え、工夫やアイデアを仕事に活かす",
       "自分にしかできない仕事を増やし、他の人には任せない"
     ],
-    "answer": 2,
     "explain": "独自能力は、自分だけで仕事を抱えることではなく、工夫やアイデアによって技術・仕組み・仕事の進め方そのものを強くすることです。",
     "credo": "独自能力"
   },
@@ -1395,7 +1387,6 @@ let questions=[
       "失敗を防ぐため、新しいツールではなく今までの方法を使わせる",
       "挑戦する意思を尊重しつつ、必要な学びや支援を受けながら試せる環境をつくる"
     ],
-    "answer": 3,
     "explain": "社員重視はやる気と能力を引き出す仕組み・機会をつくること、独自能力は挑戦心を大切にすることです。一人で抱え込ませず、支援しながら挑戦できる環境をつくります。",
     "credo": "社員重視＋独自能力"
   },
@@ -1411,7 +1402,6 @@ let questions=[
       "今までの方法に意味があることを踏まえたうえで、なぜその方法なのかを確認し、より良い方法を考える",
       "自分だけで新しい方法を試して、結果が出てから周囲に伝える"
     ],
-    "answer": 2,
     "explain": "前例に感謝しつつ、それを疑い、未来に向けた対話をすることがポイントです。前例を守ることと、勝手に変えることの中間にある姿勢です。",
     "credo": "行動指針Ⅲ｜勇気をもって、かえる"
   },
@@ -1427,7 +1417,6 @@ let questions=[
       "自分で考えたものなので、会社には共有しなくてもよい",
       "独自の工夫は強みになるが、ノウハウを伝え、共有して組織の力にすることも大切"
     ],
-    "answer": 3,
     "explain": "独自の工夫を生み出すだけでなく、経験やノウハウを後続へ伝授・伝承し、共有して組織の力にすることが重要です。",
     "credo": "独自能力＋行動指針Ⅳ｜支え、伝え、分かち合う"
   },
@@ -1443,7 +1432,6 @@ let questions=[
       "仲間とともに創り上げる絆",
       "仕事への誇りとノウハウを価値にする"
     ],
-    "answer": 2,
     "explain": "行動指針Ⅱは「仲間とともに創り上げる絆のために、手を差し伸べ、つなぐ」です。今困っている仲間を支え、前に進めることが中心です。",
     "credo": "行動指針Ⅱ｜手を差し伸べ、つなぐ"
   },
@@ -1459,7 +1447,6 @@ let questions=[
       "よりよい社会づくりのために、勇気をもって、かえる",
       "仕事への誇りとノウハウを価値にするために、支え、伝え、分かち合う"
     ],
-    "answer": 3,
     "explain": "自分だけのものにせず、ノウハウとして周囲に伝え、共有して組織の力にすることが「支え、伝え、分かち合う」に直接つながります。",
     "credo": "行動指針Ⅳ｜支え、伝え、分かち合う"
   },
@@ -1475,7 +1462,6 @@ let questions=[
       "独自能力",
       "社会との調和"
     ],
-    "answer": 0,
     "explain": "顧客本位は、言われた要望をそのまま受けるだけでなく、本当は何を求めているのかを探求し、本質的な価値を考えることです。",
     "credo": "4つの経営品質｜顧客本位"
   },
@@ -1491,7 +1477,6 @@ let questions=[
       "よりよい社会づくりのために、勇気をもって、かえる",
       "仕事への誇りとノウハウを価値にする"
     ],
-    "answer": 1,
     "explain": "相手が同僚でも、後工程の人として支え、仕事をつなぐ行動なので、仲間とともに創り上げる絆に直接つながります。また後工程の仲間は間接的なお客様とも考えられるため、顧客本位の視点も含みます。",
     "credo": "行動指針Ⅱ＋顧客本位"
   },
@@ -1507,7 +1492,6 @@ let questions=[
       "顧客本位",
       "独自能力"
     ],
-    "answer": 1,
     "explain": "単に今困っている仲間を助けるだけでなく、自分の知識・経験・失敗を次の人が使える価値として残すことが中心なので、ノウハウを価値にする行動がより直接的です。",
     "credo": "行動指針Ⅳ｜支え、伝え、分かち合う"
   },
@@ -1523,7 +1507,6 @@ let questions=[
       "上司に説明する → 承認されたら実行する → 自分で成果を出す → 評価してもらう",
       "今の方法に問題がないか確認する → 問題がなければ変更しない → 必要になったら改善する"
     ],
-    "answer": 1,
     "explain": "聞く・理解する・挑戦する・共有するという流れで、顧客本位、前例への向き合い方、独自能力、ノウハウ共有をつないでいます。",
     "credo": "顧客本位＋独自能力＋行動指針Ⅲ＋行動指針Ⅳ"
   },
@@ -1539,7 +1522,6 @@ let questions=[
       "正しい。顧客本位とは、お客様の要望をすべて受け入れること",
       "間違い。まず自社の利益を優先し、その範囲で対応することが顧客本位"
     ],
-    "answer": 0,
     "explain": "顧客本位は要望を無条件にすべて受けることではなく、本当に相手にとって価値のあるものは何かを考え、必要なら別の提案をすることです。",
     "credo": "4つの経営品質｜顧客本位"
   },
@@ -1555,7 +1537,6 @@ let questions=[
       "間違い。仲間の仕事には関わらず、自分の担当だけをやるべき",
       "少し違う。相手が自分で仕事を進められるように支えたり、必要な人や情報につないだりすることも「手を差し伸べる」こと"
     ],
-    "answer": 3,
     "explain": "仲間を助けることは、何でも自分が代わりにやることではありません。相手が前に進めるように支えたり、必要な人・情報につないだりすることが大切です。",
     "credo": "行動指針Ⅱ｜手を差し伸べ、つなぐ"
   },
@@ -1571,7 +1552,6 @@ let questions=[
       "少し違う。前例を疑うことは大切だが、理由を理解し、対話しながらより良い方法を考えることが重要",
       "間違い。前例は基本的に変えないほうがよい"
     ],
-    "answer": 2,
     "explain": "前例に感謝しつつ疑い、未来に向けた対話をすることがポイントです。新しいから変えるのではなく、より良くするために考えて動きます。",
     "credo": "行動指針Ⅲ｜勇気をもって、かえる"
   },
@@ -1587,7 +1567,6 @@ let questions=[
       "ノウハウや経験を伝え、後続が使える状態にすることまで含めて、仕事の価値を次につなぐことが大切",
       "後輩は自分で考えるべきなので、基本も教えなくてよい"
     ],
-    "answer": 2,
     "explain": "後続への伝授・伝承と情報共有の文化を育て、抱月の武器を「ある」から「使える」へ転換することが大切です。",
     "credo": "行動指針Ⅳ｜支え、伝え、分かち合う"
   },
@@ -1603,7 +1582,6 @@ let questions=[
       "非効率な業務について、なぜ今の方法なのかを確認し、改善案をみんなで検討した",
       "自分が見つけた便利な方法を手順化して、後輩にも共有した"
     ],
-    "answer": 1,
     "explain": "Bは一見親切ですが、仲間を支えることと、相手の仕事をすべて奪うことは同じではありません。支え、つないで、相手が前に進める状態をつくることが重要です。",
     "credo": "行動指針Ⅱ｜手を差し伸べ、つなぐ"
   },
@@ -1619,7 +1597,6 @@ let questions=[
       "独自能力",
       "顧客本位"
     ],
-    "answer": 0,
     "explain": "今回の中心は、今困っている仲間に手を差し伸べ、一緒に前へ進むことです。ノウハウの伝承まで含む場合は「仕事への誇りとノウハウを価値にする」にもつながります。",
     "credo": "行動指針Ⅱ｜手を差し伸べ、つなぐ"
   },
@@ -1635,7 +1612,6 @@ let questions=[
       "独自能力",
       "社会との調和"
     ],
-    "answer": 0,
     "explain": "後工程の仲間は間接的なお客様とも考えられます。今回は、受け手にとって価値のある状態で渡すという「顧客本位」の視点を中心に捉えます。仲間を支え、つなぐ視点も含まれます。",
     "credo": "顧客本位＋行動指針Ⅱ"
   },
@@ -1651,7 +1627,6 @@ let questions=[
       "仲間とともに創り上げる絆",
       "顧客本位"
     ],
-    "answer": 1,
     "explain": "新しい方法を生み出したことは独自能力ですが、設問では「他部署でも使えるようにまとめる」ことが主軸なので、ノウハウを価値にする考え方がより直接的です。",
     "credo": "行動指針Ⅳ｜支え、伝え、分かち合う"
   },
@@ -1667,7 +1642,6 @@ let questions=[
       "独自能力",
       "顧客本位"
     ],
-    "answer": 0,
     "explain": "新しい方法を作ったことよりも、なぜその方法になったのか、過去の経験や失敗まで次の人が使える形で伝えていることが中心なので、ノウハウを価値にする行動が最も強く表れています。",
     "credo": "行動指針Ⅳ｜支え、伝え、分かち合う"
   },
@@ -1683,7 +1657,6 @@ let questions=[
       "顧客本位",
       "仕事への誇りとノウハウを価値にする"
     ],
-    "answer": 3,
     "explain": "ツールを作ること自体には独自能力がありますが、ここでは課題や仕様の背景まで残して、経験・判断を次の人が使える価値にしていることが主軸です。",
     "credo": "行動指針Ⅳ｜支え、伝え、分かち合う"
   }
@@ -1740,100 +1713,6 @@ function syncAccountUI(){const local=getLocalAccount();const name=currentUser?.u
 
 function goHome(){show('home')}
 
-// 日替わりクエスト：日付を種にするので、同じ日は同じ問題セットになり、翌日に自動で入れ替わる。
-function dateSeed(dateString){let h=2166136261;for(let i=0;i<dateString.length;i++){h^=dateString.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function seededRandom(seed){return function(){seed+=0x6D2B79F5;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function seededShuffle(arr,seed){const copy=arr.slice();const rand=seededRandom(seed);for(let i=copy.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}return copy}
-// 日替わりクエスト：同じ日は全員共通。11/17以降はテーマ分散＋前日問題の再出題を防止。
-// 既に保存済みのクエスト進捗は kredo_start_or_resume_quest / localStorage 側で維持される。
-const QUEST_DIVERSITY_START_DATE='2026-11-17';
-const QUEST_THEME_GROUPS=[
-  {key:'foundation',label:'基礎理解・経営品質',indices:[0,4,7,8]},
-  {key:'customer',label:'顧客本位',indices:[1,14,19]},
-  {key:'support',label:'仲間の支援・引継ぎ',indices:[2,12,15,20,23,24]},
-  {key:'improvement',label:'改善・挑戦',indices:[3,5,6,9,10,21]},
-  {key:'sharing',label:'知識・経験の共有',indices:[11,13,16,22,25,26,27]},
-  {key:'integrated',label:'複合的な判断',indices:[17,18]}
-];
-function shiftQuestDateKey(dateKey,offset){
-  const [y,m,d]=dateKey.split('-').map(Number);
-  const date=new Date(y,m-1,d+offset);
-  return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
-}
-function getLegacyQuestIndices(dateKey){
-  const pool=Array.from({length:Math.min(28,questions.length)},(_,i)=>i);
-  const seed=dateSeed(dateKey);
-  let shuffled=seededShuffle(pool,seed);
-  const previousSet=seededShuffle(pool,dateSeed(shiftQuestDateKey(dateKey,-1))).slice(0,5).slice().sort((a,b)=>a-b).join('|');
-  const todaySet=shuffled.slice(0,5).slice().sort((a,b)=>a-b).join('|');
-  if(todaySet===previousSet)shuffled=seededShuffle(pool,seed+1);
-  return shuffled.slice(0,5);
-}
-function getBalancedQuestIndices(dateKey,previousIndices,includeShared=true){
-  const seed=dateSeed(dateKey);
-  // 通常5問でA/B/C/Dをすべて出し、Bは1回にする（BOSSの正解Bを加えて6問合計2・2・1・1）。
-  // まず前日と異なる5テーマ・5問から候補を作る。
-  function collectCandidates(excludedIndices){
-    const excluded=new Set(excludedIndices||[]);
-    const eligibleGroups=QUEST_THEME_GROUPS
-      .map((group,groupIndex)=>({
-        groupIndex,
-        indices:group.indices.filter(index=>index<questions.length&&(index<28||(includeShared&&questions[index]?._sharedQuestion))&&!excluded.has(index))
-      }))
-      .filter(group=>group.indices.length>0);
-    if(eligibleGroups.length<5)return [];
-
-    const candidates=[];
-    const picked=[];
-    const counts=[0,0,0,0];
-    function collect(groupStart){
-      if(picked.length===5){
-        if(counts.every(n=>n>=1)&&counts[1]===1)candidates.push(picked.slice());
-        return;
-      }
-      const slotsLeft=5-picked.length;
-      for(let gi=groupStart;gi<=eligibleGroups.length-slotsLeft;gi++){
-        const group=eligibleGroups[gi];
-        for(const index of group.indices){
-          const answer=Number(questions[index]?._balanceKey ?? questions[index]?.answer);
-          if(!Number.isInteger(answer)||answer<0||answer>3)continue;
-          picked.push(index);counts[answer]++;
-          collect(gi+1);
-          counts[answer]--;picked.pop();
-        }
-      }
-    }
-    collect(0);
-    return candidates;
-  }
-
-  let candidates=collectCandidates(Array.isArray(previousIndices)?previousIndices:[]);
-  if(!candidates.length){
-    // 古い端末データなどで希少な正解位置の問題が前日に選ばれていても、
-    // 1日だけ同じ問題の再出題を許可してクエスト開始そのものは止めない。
-    console.warn('前日と重複しない均等出題セットがないため、重複を許可して再計算します。');
-    candidates=collectCandidates([]);
-  }
-  if(!candidates.length){
-    throw new Error('問題データを更新できませんでした。ページを再読み込みしてください。');
-  }
-  const chosen=seededShuffle(candidates,(seed^0x5f3759df)>>>0)[0].slice();
-  return seededShuffle(chosen,(seed+0x16180339)>>>0);
-}
-function getQuestIndicesForDate(dateKey,includeShared=true){
-  if(dateKey<QUEST_DIVERSITY_START_DATE)return getLegacyQuestIndices(dateKey);
-  let cursor=QUEST_DIVERSITY_START_DATE;
-  let previous=getLegacyQuestIndices(shiftQuestDateKey(QUEST_DIVERSITY_START_DATE,-1));
-  let selected=[];
-  let safety=0;
-  while(cursor<=dateKey){
-    selected=getBalancedQuestIndices(cursor,previous,includeShared);
-    previous=selected;
-    cursor=shiftQuestDateKey(cursor,1);
-    if(++safety>5000)throw new Error('出題日の計算範囲を超えました。');
-  }
-  return selected;
-}
 async function refreshPointBonusBanner(dateKey){
   const banner=document.getElementById('pointBonusBanner');
   if(!banner)return;
@@ -1854,16 +1733,18 @@ async function refreshPointBonusBanner(dateKey){
     console.warn('Point bonus date check skipped:',error);
   }
 }
-function buildDailyQuest(){
-  const today=new Date();
-  const key=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
-  const selectedIndices=getQuestIndicesForDate(key,isAuthenticatedPlayer());
-  questQuestions=selectedIndices.map(index=>questions[index]).filter(Boolean);
-  dailyQuestKey=key;
-  const normalCount=questQuestions.length;
-  const total=normalCount+1;
+function getJapanDateKey(){
+  return new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+}
+function updateDailyQuestMeta(key){
+  const normalCount=5;
   const meta=document.getElementById('dailyQuestMeta');
-  if(meta)meta.textContent=`TODAY'S QUEST｜全${total}問（通常${normalCount}問＋BOSS）｜${key}`;
+  if(meta)meta.textContent=`TODAY'S QUEST｜全${normalCount+1}問（通常${normalCount}問＋BOSS）｜${key}`;
+}
+function buildDailyQuest(){
+  const key=getJapanDateKey();
+  dailyQuestKey=key;
+  updateDailyQuestMeta(key);
   refreshPointBonusBanner(key);
   return questQuestions;
 }
@@ -1881,6 +1762,10 @@ function buildBalancedQuestOptionOrders(indices,selectedQuestions){
 }
 function normalizeQuestSession(payload){
   if(!payload||!Array.isArray(payload.question_indices)||payload.question_indices.length!==5)throw new Error('クエスト進捗データが不正です');
+  const sessionDate=String(payload.quest_date||dailyQuestKey||'');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(sessionDate))throw new Error('日本時間の日付を確認できませんでした');
+  dailyQuestKey=sessionDate;
+  updateDailyQuestMeta(sessionDate);
   const indices=payload.question_indices.map(Number);
   const selected=indices.map(i=>questions[i]);
   if(selected.some(q=>!q)||selected.length!==5)throw new Error('保存済みの問題セットを復元できません');
@@ -1896,7 +1781,9 @@ function normalizeQuestSession(payload){
     boss_done:Boolean(payload.boss_done),
     boss_attempts:Math.max(0,Number(payload.boss_attempts)||0),
     last_boss_option:payload.last_boss_option===null||payload.last_boss_option===undefined?null:Number(payload.last_boss_option),
-    points_awarded:Math.max(0,Number(payload.points_awarded)||0)
+    points_awarded:Math.max(0,Number(payload.points_awarded)||0),
+    guest_practice_complete:Boolean(payload.guest_practice_complete),
+    guest_practice_version:Math.max(0,Number(payload.guest_practice_version)||0)
   };
   const optionLayout=buildBalancedQuestOptionOrders(indices,selected);
   questOptionOrders=optionLayout.questionOrders;
@@ -1913,12 +1800,27 @@ function createGuestQuestSession(indices){
   const key=questSessionStorageKey();
   let saved=null;
   try{saved=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
-  // ゲストはポイント・サーバー記録の対象外なので、完了後は何度でも再挑戦できる。
-  // 進行中だけは中断状態を復元し、完了済みなら同じ日の問題で新しいセッションを開始する。
-  if(saved&&saved.status==='in_progress'&&Array.isArray(saved.question_indices)&&saved.question_indices.length===5)return saved;
-  return {status:'in_progress',question_indices:indices,current_question:0,answers:{},correct_count:0,combo:0,max_combo:0,boss_done:false,boss_attempts:0,last_boss_option:null,points_awarded:0};
+  const sameSet=saved&&Array.isArray(saved.question_indices)&&saved.question_indices.length===5
+    &&saved.question_indices.every((value,index)=>Number(value)===Number(indices[index]));
+  if(saved&&saved.guest_practice_version===1&&saved.status==='in_progress'&&sameSet){
+    return {...saved,quest_date:dailyQuestKey};
+  }
+  return {
+    status:'in_progress',quest_date:dailyQuestKey,question_indices:indices,
+    current_question:0,answers:{},correct_count:0,combo:0,max_combo:0,
+    boss_done:false,boss_attempts:0,last_boss_option:null,points_awarded:0,
+    guest_practice_complete:false,guest_practice_version:1
+  };
 }
 function renderCompletedQuestResult(payload){
+  if(!isAuthenticatedPlayer()){
+    document.getElementById('resultPointsTop').textContent='対象外';
+    document.getElementById('resultCorrect').textContent='採点対象外';
+    document.getElementById('resultCombo').textContent='—';
+    document.getElementById('resultBreakdown').textContent='ゲスト体験は完了しています。ログインすると正誤判定・解説・ポイント獲得を利用できます。';
+    show('result');
+    return;
+  }
   const score=Math.max(0,Number(payload.correct_count)||0)+(payload.boss_done?1:0);
   document.getElementById('resultPointsTop').textContent=Math.max(0,Number(payload.points_awarded)||0)+' pt';
   document.getElementById('resultCorrect').textContent=score+' / 6';
@@ -1930,18 +1832,32 @@ async function startQuestSession(){
   if(questStartPromise)return questStartPromise;
   questStartPromise=(async()=>{
     await sharedQuestionBankReady;
-    buildDailyQuest();
-    const candidateIndices=questQuestions.map(q=>questions.indexOf(q));
     let payload;
     if(isAuthenticatedPlayer()){
       if(!supabaseClient)throw new Error('サーバーに接続できません。進捗を安全に確認できないため、クイズを開始できません。');
-      const {data,error}=await supabaseClient.rpc('kredo_start_or_resume_quest',{p_quest_date:dailyQuestKey,p_question_indices:candidateIndices});
+      const {data,error}=await supabaseClient.rpc('kredo_start_or_resume_quest',{});
       if(error)throw error;
       payload=data;
     }else{
-      payload=createGuestQuestSession(candidateIndices);
+      if(!supabaseClient)throw new Error('クエストの問題セットを取得できません。通信状態を確認して再度お試しください。');
+      const {data,error}=await supabaseClient.rpc('kredo_get_daily_quest_question_indices',{});
+      if(error)throw error;
+      if(!data||!Array.isArray(data.question_indices))throw new Error('本日の問題セットを取得できませんでした');
+      dailyQuestKey=String(data.quest_date||'');
+      const indices=data.question_indices.map(Number);
+      if(indices.length!==5||indices.some(index=>!Number.isInteger(index)||!questions[index]))throw new Error('本日の問題データを復元できません');
+      questQuestions=indices.map(index=>questions[index]);
+      payload=createGuestQuestSession(indices);
+    }
+    if(isAuthenticatedPlayer()){
+      dailyQuestKey=String(payload?.quest_date||'');
+      if(!Array.isArray(payload?.question_indices))throw new Error('サーバーから問題セットを取得できませんでした');
+      const indices=payload.question_indices.map(Number);
+      if(indices.length!==5||indices.some(index=>!Number.isInteger(index)||!questions[index]))throw new Error('本日の問題データを復元できません');
+      questQuestions=indices.map(index=>questions[index]);
     }
     normalizeQuestSession(payload);
+    refreshPointBonusBanner(dailyQuestKey);
     if(!isAuthenticatedPlayer())saveGuestQuestSession();
     showToast(questSession.status==='completed'?'本日のクエストは完了済みです':'🎮 保存済みの進捗からクエストを開きます');
     if(questSession.status==='completed'){
@@ -1971,13 +1887,35 @@ async function startQuestSession(){
 function renderSavedQuestionAnswer(answerRecord){
   if(!answerRecord)return;
   const q=questQuestions[current],btns=[...document.querySelectorAll('.choice')];
+  if(answerRecord.ungraded&&!isAuthenticatedPlayer()){
+    const order=questOptionOrders[current]||[0,1,2,3];
+    const questionIndex=questSession.question_indices[current];
+    const selectedCurrent=fromLegacyChoiceIndex(questionIndex,Number(answerRecord.selected));
+    const selectedDisplay=order.indexOf(selectedCurrent);
+    btns.forEach((b,j)=>{b.classList.add('disabled');b.disabled=true;b.onclick=null;if(j===selectedDisplay)b.classList.add('selected');});
+    const fb=document.getElementById('feedback');
+    fb.className='feedback show';
+    document.getElementById('feedbackTitle').textContent='回答を受け付けました';
+    document.getElementById('feedbackText').textContent='ゲスト体験では正誤判定を行いません。ログインすると正誤判定と解説を確認できます。';
+    document.getElementById('credoText').textContent='';
+    const next=document.getElementById('nextBtn');
+    next.style.display='block';
+    next.textContent=current===questQuestions.length-1?'BOSSへ進む':'次へ　›';
+    return;
+  }
   const order=questOptionOrders[current]||[0,1,2,3];
   const questionIndex=questSession.question_indices[current];
   const selectedLegacy=Number(answerRecord.selected),good=Boolean(answerRecord.correct);
   const selectedCurrent=fromLegacyChoiceIndex(questionIndex,selectedLegacy);
-  const answerHasClientKey=q.answer!==null&&q.answer!==undefined&&Number.isInteger(Number(q.answer));
-  const correctIndex=answerHasClientKey?Number(q.answer):Number(answerRecord.correct_option);
-  const correctDisplay=order.indexOf(correctIndex);
+  const correctLegacy=Number(answerRecord.correct_option);
+  const correctCurrent=fromLegacyChoiceIndex(questionIndex,correctLegacy);
+  if(!Number.isInteger(correctLegacy)||correctLegacy<0||correctLegacy>3
+     ||!Number.isInteger(correctCurrent)||correctCurrent<0||correctCurrent>3){
+    console.error('Server answer key could not be mapped to the visible option',answerRecord);
+    showToast('正解情報を取得できませんでした。ページを再読み込みしてください。');
+    return;
+  }
+  const correctDisplay=order.indexOf(correctCurrent);
   const selectedDisplay=order.indexOf(selectedCurrent);
   btns.forEach((b,j)=>{
     b.classList.add('disabled');b.disabled=true;b.onclick=null;
@@ -2021,6 +1959,20 @@ function restoreBossSession(){
   options.forEach(b=>{b.classList.remove('selected','boss-correct','boss-wrong','disabled');b.disabled=false});
   result.style.display='none';
   clear.style.display='none';
+  if(!isAuthenticatedPlayer()&&questSession&&questSession.guest_practice_complete){
+    const selectedOriginal=Number(questSession.last_boss_option);
+    const selected=questBossOptionOrder.indexOf(selectedOriginal);
+    const btn=options[selected];
+    if(btn)btn.classList.add('selected');
+    options.forEach(b=>{b.classList.add('disabled');b.disabled=true});
+    document.getElementById('bossMeter').style.width='0%';
+    document.getElementById('bossHpText').textContent='—';
+    result.style.display='block';
+    result.textContent='ゲスト体験ではBOSSの正誤判定を行いません。ログインすると正誤判定とポイント獲得を利用できます。';
+    clear.style.display='block';
+    clear.textContent='体験結果を見る';
+    return;
+  }
   if(questSession&&questSession.boss_done){
     const selectedOriginal=Number(questSession.last_boss_option===null?1:questSession.last_boss_option);
     const selected=questBossOptionOrder.indexOf(selectedOriginal);
@@ -2099,11 +2051,9 @@ async function answer(i){
       if(error)throw error;
       payload=data;
     }else{
-      const q=questQuestions[current],good=selectedCurrentIndex===Number(q.answer);
       const answers={...(questSession.answers||{})};
-      answers[String(current)]={selected:selectedLegacyIndex,correct:good};
-      const nextCombo=good?questSession.combo+1:0;
-      payload={...questSession,answers,correct_count:questSession.correct_count+(good?1:0),combo:nextCombo,max_combo:Math.max(questSession.max_combo,nextCombo)};
+      answers[String(current)]={selected:selectedLegacyIndex,correct:null,ungraded:true};
+      payload={...questSession,answers};
     }
     normalizeQuestSession(payload);
     if(!isAuthenticatedPlayer())saveGuestQuestSession();
@@ -2180,7 +2130,7 @@ function maybePlayBossDefeatEffect(){
   return true;
 }
 
-async function bossAnswer(btn,good){
+async function bossAnswer(btn){
   if(questBossBusy||bossDone||!questSession||questSession.status==='completed')return;
   const options=[...document.querySelectorAll('.boss-option')];
   const selectedDisplay=options.indexOf(btn);
@@ -2195,13 +2145,13 @@ async function bossAnswer(btn,good){
       if(error)throw error;
       payload=data;
     }else{
-      const isCorrect=selected===1;
-      payload={...questSession,boss_done:isCorrect,last_boss_option:selected,boss_attempts:(questSession.boss_attempts||0)+1};
+      payload={...questSession,guest_practice_complete:true,last_boss_option:selected,boss_attempts:(questSession.boss_attempts||0)+1};
     }
     normalizeQuestSession(payload);
     if(!isAuthenticatedPlayer())saveGuestQuestSession();
     restoreBossSession();
-    if(bossDone){showToast('👑 BOSS CLEAR!');}
+    if(isAuthenticatedPlayer()&&bossDone){showToast('👑 BOSS CLEAR!');}
+    else if(!isAuthenticatedPlayer()&&questSession.guest_practice_complete){showToast('ゲスト体験完了');}
     else options.forEach(b=>{b.disabled=false;});
   }catch(error){
     console.error('Boss answer save failed:',error);
@@ -2211,7 +2161,7 @@ async function bossAnswer(btn,good){
 }
 
 async function showResult(){
-  if(resultShown||questCompleteBusy||!questSession||!bossDone||questSession.status==='completed')return;
+  if(resultShown||questCompleteBusy||!questSession||(isAuthenticatedPlayer()?!bossDone:!questSession.guest_practice_complete)||questSession.status==='completed')return;
   questCompleteBusy=true;
   try{
     let result;
@@ -2238,7 +2188,7 @@ async function showResult(){
       questSession.status='completed';
       questSession.points_awarded=0;
       saveGuestQuestSession();
-      result={recorded:false,already_completed:false,points:0,total_points:0,correct_count:correct,total_questions:6,boss_cleared:true,status:'completed'};
+      result={recorded:false,already_completed:false,points:0,total_points:0,correct_count:0,total_questions:6,boss_cleared:false,status:'completed'};
       state.totalPoints=0;
     }
     const earned=Math.max(0,Number(result.points)||0);
@@ -2255,12 +2205,12 @@ async function showResult(){
     saveState();
     resultShown=true;
     document.getElementById('resultPointsTop').textContent=isAuthenticatedPlayer()?earned+' pt':'対象外';
-    document.getElementById('resultCorrect').textContent=(correctCount+(bossCleared?1:0))+' / 6';
-    document.getElementById('resultCombo').textContent=maxCombo;
+    document.getElementById('resultCorrect').textContent=isAuthenticatedPlayer()?(correctCount+(bossCleared?1:0))+' / 6':'採点対象外';
+    document.getElementById('resultCombo').textContent=isAuthenticatedPlayer()?maxCombo:'—';
     const baseBreakdown='通常：参加 10pt ＋ 正解 '+(correctCount*2)+'pt ＋ BOSS 5pt';
     const bonusApplied=Boolean(result.recorded&&result.is_bonus_day&&Number(result.bonus_multiplier)===2);
     document.getElementById('resultBreakdown').textContent=!isAuthenticatedPlayer()
-      ?'ゲストはポイント獲得の対象外です。'
+      ?'ゲスト体験は完了しました。ログインすると正誤判定・解説・ポイント獲得を利用できます。'
       :(result.recorded
         ?(bonusApplied
           ?'🎉 ポイント2倍デー！ '+baseBreakdown+' → 2倍適用で '+earned+'pt！'
@@ -2312,16 +2262,16 @@ function renderLibrary(){
 }
 function openQuestionEditor(index=-1){
   editingIndex=index;document.getElementById('editorTitle').textContent=index<0?'📝 クイズを追加':'✏ クイズを編集';
-  const q=index>=0?questions[index]:{level:'初級',chapter:'クレド',question:'',scene:'',art:'💬',choices:['','','',''],answer:0,explain:'',credo:''};
+  const q=index>=0?questions[index]:{level:'初級',chapter:'クレド',question:'',scene:'',art:'💬',choices:['','','',''],answer:null,explain:'',credo:''};
   document.getElementById('editLevel').value=q.level||'初級';document.getElementById('editChapter').value=q.chapter||'';document.getElementById('editQuestion').value=q.question||'';document.getElementById('editScene').value=q.scene||'';
   ['A','B','C','D'].forEach((l,i)=>document.getElementById('edit'+l).value=(q.choices&&q.choices[i])||'');
-  document.getElementById('editAnswer').value=String(Number(q.answer)||0);document.getElementById('editArt').value=q.art||'💬';document.getElementById('editExplain').value=q.explain||'';document.getElementById('editCredo').value=q.credo||'';
+  document.getElementById('editAnswer').value=q.answer===null||q.answer===undefined?'':String(q.answer);document.getElementById('editArt').value=q.art||'💬';document.getElementById('editExplain').value=q.explain||'';document.getElementById('editCredo').value=q.credo||'';
   document.getElementById('editorPanel').classList.add('open');
 }
 function closeQuestionEditor(e){if(!e||e.target.id==='editorPanel')document.getElementById('editorPanel').classList.remove('open')}
 function saveQuestionEditor(){
   try {
-  const q=normalizeQuestion({level:document.getElementById('editLevel').value,chapter:document.getElementById('editChapter').value,question:document.getElementById('editQuestion').value,scene:document.getElementById('editScene').value,art:document.getElementById('editArt').value,choices:['A','B','C','D'].map(l=>document.getElementById('edit'+l).value),answer:Number(document.getElementById('editAnswer').value),explain:document.getElementById('editExplain').value,credo:document.getElementById('editCredo').value},editingIndex<0?questions.length:editingIndex);
+  const q=normalizeQuestion({level:document.getElementById('editLevel').value,chapter:document.getElementById('editChapter').value,question:document.getElementById('editQuestion').value,scene:document.getElementById('editScene').value,art:document.getElementById('editArt').value,choices:['A','B','C','D'].map(l=>document.getElementById('edit'+l).value),answer:document.getElementById('editAnswer').value.trim()===''?null:Number(document.getElementById('editAnswer').value),explain:document.getElementById('editExplain').value,credo:document.getElementById('editCredo').value},editingIndex<0?questions.length:editingIndex);
   if(!q.question.trim()||!q.explain.trim()||!q.credo.trim())throw new Error('問題文・解説・関連クレドを入力してください');
   if(editingIndex<0)questions.push(q);else questions[editingIndex]=q;
   localStorage.setItem('kredoQuestions',JSON.stringify(questions));renderLibrary();updateProfile();closeQuestionEditor();showToast(editingIndex<0?'📝 1問追加しました':'✏ クイズを更新しました');
@@ -2333,12 +2283,12 @@ function exportQuestions(){const blob=new Blob([JSON.stringify(questions,null,2)
 function openMyPage(){show('mypage');renderLibrary();loadCustomization()}
 function openImport(){document.getElementById('importPanel').classList.add('open');document.getElementById('importStatus').style.display='none'}
 function closeImport(e){if(!e||e.target.id==='importPanel')document.getElementById('importPanel').classList.remove('open')}
-function normalizeQuestion(q,index){if(!q||typeof q!=='object')throw new Error(`${index+1}問目がオブジェクトではありません`);const choices=Array.isArray(q.choices)?q.choices.map(String):[q.A,q.B,q.C,q.D].map(v=>v==null?'':String(v));if(choices.length!==4||choices.some(v=>!v.trim()))throw new Error(`${index+1}問目の選択肢が4つ揃っていません`);const answer=Number(q.answer);if(!Number.isInteger(answer)||answer<0||answer>3)throw new Error(`${index+1}問目のanswerは0〜3で指定してください`);return{level:String(q.level||'初級'),chapter:String(q.chapter||'クレド'),question:String(q.question||''),scene:String(q.scene||''),art:String(q.art||'💬'),choices,answer,explain:String(q.explain||''),credo:String(q.credo||'')};}
+function normalizeQuestion(q,index){if(!q||typeof q!=='object')throw new Error(`${index+1}問目がオブジェクトではありません`);const choices=Array.isArray(q.choices)?q.choices.map(String):[q.A,q.B,q.C,q.D].map(v=>v==null?'':String(v));if(choices.length!==4||choices.some(v=>!v.trim()))throw new Error(`${index+1}問目の選択肢が4つ揃っていません`);const answer=q.answer===null||q.answer===undefined||q.answer===''?null:Number(q.answer);if(answer!==null&&(!Number.isInteger(answer)||answer<0||answer>3))throw new Error(`${index+1}問目のanswerは0〜3で指定してください`);return{level:String(q.level||'初級'),chapter:String(q.chapter||'クレド'),question:String(q.question||''),scene:String(q.scene||''),art:String(q.art||'💬'),choices,answer,explain:String(q.explain||''),credo:String(q.credo||'')};}
 function parseCSV(text){const rows=[];let row=[],cell='',quote=false;for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(quote){if(ch==='"'&&next==='"'){cell+='"';i++;}else if(ch==='"'){quote=false}else{cell+=ch}}else{if(ch==='"')quote=true;else if(ch===','){row.push(cell);cell=''}else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(ch!=='\r'){cell+=ch}}}if(cell||row.length){row.push(cell);rows.push(row)}if(!rows.length)return[];const h=rows[0].map(x=>x.trim());return rows.slice(1).filter(r=>r.some(x=>x.trim())).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]??'');o.choices=[o.A,o.B,o.C,o.D];o.answer=Number(o.answer);return o;});}
 function importQuizData(){const txt=document.getElementById('quizImportText').value.trim();const file=document.getElementById('quizFile').files[0];if(!txt&&!file){setImportStatus('JSON/CSVをファイル選択するか、貼り付けてください。',true);return}if(file){const reader=new FileReader();reader.onload=()=>applyImportedText(reader.result,file.name);reader.readAsText(file,'UTF-8')}else{applyImportedText(txt,'貼り付けデータ')}}
 function applyImportedText(raw,name){try{let parsed;if(String(name).toLowerCase().endsWith('.csv')||raw.trim().startsWith('level,chapter,question'))parsed=parseCSV(raw);else parsed=JSON.parse(raw);if(!Array.isArray(parsed))throw new Error('配列形式のデータが必要です');const normalized=parsed.map(normalizeQuestion);const mode=document.getElementById('importMode')?.value||'append';questions=mode==='replace'?normalized:questions.concat(normalized);current=0;localStorage.setItem('kredoQuestions',JSON.stringify(questions));updateProfile();renderLibrary();setImportStatus(`${normalized.length}問を${mode==='replace'?'入れ替え':'追加'}しました。現在${questions.length}問です。`,false);showToast(`📥 ${normalized.length}問 取り込み完了`);setTimeout(()=>closeImport(),700)}catch(err){setImportStatus('取り込みに失敗：'+err.message,true)}}
 function setImportStatus(msg,isError){const el=document.getElementById('importStatus');el.textContent=msg;el.style.display='block';el.style.background=isError?'#fff0ed':'#eef8fd';el.style.color=isError?'#a94d3f':'#356276'}
-function loadImportExample(){document.getElementById('quizImportText').value=JSON.stringify([{level:'中級',chapter:'クレド⑥',question:'例題：忙しい中でも次の人が動けるようにするには？',scene:'一言添えるだけで、受け取る人の迷いが減る。',art:'🧭',choices:['急いで結果だけ渡す','背景と次の一歩を添えて渡す','自分の中だけで完結させる','相手が聞いてくるまで待つ'],answer:1,explain:'相手が次に動ける情報までつなぐことがポイントです。',credo:'【サンプル】支えてつなぐ'}],null,2)}
+function loadImportExample(){document.getElementById('quizImportText').value=JSON.stringify([{level:'中級',chapter:'クレド⑥',question:'例題：忙しい中でも次の人が動けるようにするには？',scene:'一言添えるだけで、受け取る人の迷いが減る。',art:'🧭',choices:['急いで結果だけ渡す','背景と次の一歩を添えて渡す','自分の中だけで完結させる','相手が聞いてくるまで待つ'],explain:'相手が次に動ける情報までつなぐことがポイントです。',credo:'【サンプル】支えてつなぐ'}],null,2)}
 function resetQuestions(){questions=JSON.parse(JSON.stringify(DEMO_QUESTIONS));localStorage.setItem('kredoQuestions',JSON.stringify(questions));updateProfile();renderLibrary();showToast('🔄 初期問題バンクに戻しました')}
 
 function monthlyKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
@@ -2676,7 +2626,7 @@ renderAccountIndicators();
     renderAccountIndicators();
   }
 })();
-const QUESTION_BANK_VERSION='2026-11-18-balanced-answer-positions-v2';
+const QUESTION_BANK_VERSION='2026-12-26-server-answers-v1';
 (function restoreQuizData(){
   try{
     const appliedVersion=localStorage.getItem('kredoQuestionBankVersion');
@@ -2722,8 +2672,8 @@ async function loadSharedQuestionBank(){
         .sort((a,b)=>Number(a.game_index)-Number(b.game_index));
       sharedRows.forEach(row=>{
         const gameIndex=Number(row.game_index);
-        if(!Number.isInteger(gameIndex)||gameIndex!==merged.length){
-          console.warn('共通問題の番号が連続していないため、該当問題を読み込みませんでした。',row.game_index);
+        if(!Number.isInteger(gameIndex)||gameIndex<28){
+          console.warn('共通問題の番号が不正なため、該当問題を読み込みませんでした。',row.game_index);
           return;
         }
         const choices=Array.isArray(row.choices)?row.choices.map(String):[];
@@ -2735,16 +2685,7 @@ async function loadSharedQuestionBank(){
           choices:choices,answer:null,explain:String(row.explain||''),credo:String(row.credo||''),
           _sharedQuestion:true,_balanceKey:Number(row.balance_key),_credoItems:credoItems,_gameIndex:gameIndex
         };
-        merged.push(question);
-        let groupKey='integrated';
-        if(credoItems.length===1){
-          if(credoItems[0]==='顧客本位')groupKey='customer';
-          else if(credoItems[0]==='社員重視')groupKey='support';
-          else if(credoItems[0]==='独自能力')groupKey='improvement';
-          else if(credoItems[0]==='社会との調和')groupKey='foundation';
-        }
-        const group=QUEST_THEME_GROUPS.find(item=>item.key===groupKey);
-        if(group)group.indices.push(gameIndex);
+        merged[gameIndex]=question;
       });
       questions=merged.concat(localExtras);
     }
@@ -2872,7 +2813,7 @@ async function diagnosePointBalance(){
     window.alert('ポイント診断でエラーが発生しました。\n'+String(e?.message||e));
   }
 }
-function openPointExchange(){show('pointExchange')}let exchangeBusy=false;function closeExchangeModal(){const m=document.getElementById('exchangeModal');if(!m)return;m.hidden=true;m.style.display='none';m.setAttribute('aria-hidden','true')}function showExchangeModal(title,message,mode,onConfirm){const m=document.getElementById('exchangeModal');if(!m){window.alert(String(title)+'\n\n'+String(message).replace(/<[^>]*>/g,''));return}if(m.parentElement!==document.body)document.body.appendChild(m);const titleEl=document.getElementById('exchangeModalTitle'),msgEl=document.getElementById('exchangeModalMessage'),ok=document.getElementById('exchangeModalOk'),cancel=document.getElementById('exchangeModalCancel');if(titleEl)titleEl.textContent=title;if(msgEl)msgEl.innerHTML=message;if(ok){ok.style.display=mode==='confirm'?'inline-flex':'none';ok.onclick=()=>{closeExchangeModal();if(onConfirm)onConfirm()}}if(cancel){cancel.textContent=mode==='confirm'?'いいえ':'閉じる';cancel.onclick=closeExchangeModal}m.hidden=false;m.removeAttribute('hidden');m.style.display='flex';m.setAttribute('aria-hidden','false')}function exchangeReward(id,cost,name){
+function openPointExchange(){show('pointExchange')}let exchangeBusy=false;function closeExchangeModal(){const m=document.getElementById('exchangeModal');if(!m)return;m.hidden=true;m.style.display='none';m.setAttribute('aria-hidden','true')}function showExchangeModal(title,message,mode,onConfirm){const m=document.getElementById('exchangeModal');const tr=value=>typeof window.kredoTranslateDynamic==='function'?window.kredoTranslateDynamic(value):String(value==null?'':value);if(!m){window.alert(tr(title)+'\n\n'+tr(String(message).replace(/<[^>]*>/g,'')));return}if(m.parentElement!==document.body)document.body.appendChild(m);const titleEl=document.getElementById('exchangeModalTitle'),msgEl=document.getElementById('exchangeModalMessage'),ok=document.getElementById('exchangeModalOk'),cancel=document.getElementById('exchangeModalCancel');if(titleEl)titleEl.textContent=tr(title);if(msgEl)msgEl.innerHTML=tr(message);if(ok){ok.style.display=mode==='confirm'?'inline-flex':'none';ok.textContent=tr('はい、交換する');ok.onclick=()=>{closeExchangeModal();if(onConfirm)onConfirm()}}if(cancel){cancel.textContent=tr(mode==='confirm'?'いいえ':'閉じる');cancel.onclick=closeExchangeModal}m.hidden=false;m.removeAttribute('hidden');m.style.display='flex';m.setAttribute('aria-hidden','false')}function exchangeReward(id,cost,name){
   if(typeof window.__pointExchangeClick==='function')window.__pointExchangeClick(id,cost,name);
 }
 async function doExchangeReward(id,cost,name){
@@ -2920,7 +2861,7 @@ function renderRoomUI(){const stage=document.getElementById('roomStage'),scene=d
 function renderRoomOptions(cat){const box=document.getElementById('roomOptions');if(!box)return;const meta=ROOM_TAB_META[cat]||{title:'アイテム'};if(cat==='bgm'){box.innerHTML='<div style="min-width:250px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:10px;color:var(--muted)">♫ BGMは準備中です。今後のアップデートで追加予定。</div>';return}if(cat==='theme'||cat==='wall'||cat==='floor'){box.innerHTML=ROOM_THEMES.map(t=>'<button class="room-theme-card '+(customization.roomTheme===t.id?'active':'')+'" data-id="'+t.id+'"><div class="room-theme-thumb">'+roomMiniSvg(t.id)+'</div><strong>'+t.name+'</strong><small>'+t.desc+'</small></button>').join('');box.querySelectorAll('.room-theme-card').forEach(b=>b.onclick=()=>{customization.roomTheme=b.dataset.id;renderRoomUI()});return}box.innerHTML=ROOM_ITEMS.map(i=>'<button class="room-item-card '+((customization.roomItems||[]).includes(i.id)?'active':'')+'" data-id="'+i.id+'"><strong>'+i.icon+' '+i.name+'</strong><small>'+((customization.roomItems||[]).includes(i.id)?'配置中':'タップして配置')+'</small></button>').join('');box.querySelectorAll('.room-item-card').forEach(b=>b.onclick=()=>{const id=b.dataset.id,arr=customization.roomItems||[];customization.roomItems=arr.includes(id)?arr.filter(x=>x!==id):arr.concat(id);renderRoomUI()})}
 function bindRoomCategories(){document.querySelectorAll('.room-category-btn').forEach(b=>b.onclick=()=>{if(b.dataset.roomcat==='bgm'){showToast('♫ BGMは準備中です');return}document.querySelectorAll('.room-category-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderRoomOptions(b.dataset.roomcat)})}
 function saveRoomAndReturn(){saveCustomization().then(()=>{showToast('⌂ マイルームを保存しました');show('mypage')})}
-function openMyRoom(){show('myroom');loadCustomization().then(()=>{bindRoomCategories();renderRoomUI()})}
+function openMyRoom(){window.location.href='myroom.html?v=20261226-1'}
 loadCustomization().catch(()=>{});
 setTimeout(()=>{bindAvatarCategories();bindRoomCategories();renderHomeAvatar();renderMyPageAvatar();renderPointsInNewUI()},80);
 
@@ -2990,8 +2931,8 @@ function openQuestStage(stage){
 }
 function showToast(t){const x=document.getElementById('toast');x.textContent=t;x.style.display='block';clearTimeout(window.__toast);window.__toast=setTimeout(()=>x.style.display='none',1200)}
 </script>
-<script src="i18n.js"></script>
-<script src="redemption-tracker.js?v=20261221-1"></script>
+<script src="i18n.js?v=20261226-1"></script>
+<script src="redemption-tracker.js?v=20261226-1"></script>
 
 <script>
 // PROFILE ICON: verify the stored image is actually loadable before reporting success.
@@ -3099,7 +3040,7 @@ if(new URLSearchParams(location.search).get('bossEffectPreview')==='1'){
   setTimeout(()=>playBossDefeatEffect(),350);
 }
 </script>
-    <script src="./badge-collection.js?v=20261224-1" defer></script>
-<script src="./quiz-submissions.js?v=20261224-2" defer></script>
+<script src="./badge-collection.js?v=20261226-1" defer></script>
+<script src="./quiz-submissions.js?v=20261226-1" defer></script>
 </body>
 </html>

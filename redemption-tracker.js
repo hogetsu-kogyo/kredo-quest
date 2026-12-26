@@ -208,17 +208,18 @@
     const ok = modal.querySelector('#exchangeModalOk');
     const cancel = modal.querySelector('#exchangeModalCancel');
     modal.__kredoPreviousFocus = document.activeElement;
-    titleEl.textContent = title;
-    messageEl.innerHTML = message;
+    const translate = value => typeof window.kredoTranslateDynamic === 'function' ? window.kredoTranslateDynamic(value) : String(value == null ? '' : value);
+    titleEl.textContent = translate(title);
+    messageEl.innerHTML = translate(message);
     ok.style.display = action ? 'inline-flex' : 'none';
-    ok.textContent = action ? 'ログイン画面へ' : '閉じる';
+    ok.textContent = translate(action ? 'ログイン画面へ' : '閉じる');
     ok.onclick = function(){
       modal.hidden = true;
       modal.style.setProperty('display','none','important');
       modal.setAttribute('aria-hidden','true');
       if(typeof action === 'function') action();
     };
-    cancel.textContent = action ? 'あとで' : '閉じる';
+    cancel.textContent = translate(action ? 'あとで' : '閉じる');
     cancel.onclick = function(){
       modal.hidden = true;
       modal.style.setProperty('display','none','important');
@@ -416,14 +417,14 @@
     const cancel = document.getElementById('exchangeModalCancel');
     if(ok){
       ok.style.display = 'inline-flex';
-      ok.textContent = 'はい、交換する';
+      ok.textContent = typeof window.kredoTranslateText === 'function' ? window.kredoTranslateText('はい、交換する') : 'はい、交換する';
       ok.onclick = function(){
         modal.hidden = true; modal.style.setProperty('display','none','important'); modal.setAttribute('aria-hidden','true');
         completeRedemption(id,cost,name);
       };
     }
     if(cancel){
-      cancel.textContent = 'いいえ';
+      cancel.textContent = typeof window.kredoTranslateText === 'function' ? window.kredoTranslateText('いいえ') : 'いいえ';
       cancel.onclick = function(){ modal.hidden = true; modal.style.setProperty('display','none','important'); modal.setAttribute('aria-hidden','true'); };
     }
   };

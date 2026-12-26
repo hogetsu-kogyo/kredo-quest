@@ -35,17 +35,24 @@
   ].join('');
 
   function byId(id) { return document.getElementById(id); }
+  function translate(value) {
+    return typeof window.kredoTranslateDynamic === 'function'
+      ? window.kredoTranslateDynamic(value)
+      : String(value == null ? '' : value);
+  }
   function make(tag, className, value) {
     var node = document.createElement(tag);
     if (className) node.className = className;
-    if (value != null) node.textContent = String(value);
+    if (value != null) node.textContent = translate(value);
     return node;
   }
   function formatDate(value) {
     if (!value) return '';
     var date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('ja-JP', {
+    var language = localStorage.getItem('kredoLanguage') || 'ja';
+    var locale = language === 'en' ? 'en-US' : language === 'vi' ? 'vi-VN' : 'ja-JP';
+    return new Intl.DateTimeFormat(locale, {
       year: 'numeric', month: '2-digit', day: '2-digit'
     }).format(date);
   }
@@ -55,7 +62,7 @@
     if (existing) return existing;
     var section = make('section', 'badge-collection');
     section.id = 'badgeCollectionSection';
-    section.setAttribute('aria-label', '称号コレクション');
+    section.setAttribute('aria-label', translate('称号コレクション'));
 
     var head = make('div', 'badge-collection-head');
     var titleWrap = make('div');
@@ -90,7 +97,7 @@
     grid.replaceChildren();
 
     var earnedCount = BADGES.filter(function (badge) { return !!earnedMap[badge.key]; }).length;
-    if (count) count.textContent = earnedCount + ' / ' + BADGES.length + ' 獲得';
+    if (count) count.textContent = translate(earnedCount + ' / ' + BADGES.length + ' 獲得');
 
     BADGES.forEach(function (badge) {
       var earned = !!earnedMap[badge.key];
@@ -98,7 +105,7 @@
       var visual = make('div', 'badge-collection-visual');
       var image = document.createElement('img');
       image.src = badge.image;
-      image.alt = badge.title + ' バッジ';
+      image.alt = translate(badge.title + ' バッジ');
       image.loading = 'lazy';
       image.onerror = function () {
         image.style.display = 'none';
@@ -124,9 +131,9 @@
 
     if (meaning) {
       meaning.textContent = BADGES.map(function (badge) {
-        return badge.title + '：' + badge.meaning;
+        return translate(badge.title) + ': ' + translate(badge.meaning);
       }).join(' ');
-      if (isGuest) meaning.textContent += ' ログインすると、自分の獲得状況を確認できます。';
+      if (isGuest) meaning.textContent += translate(' ログインすると、自分の獲得状況を確認できます。');
     }
   }
 
